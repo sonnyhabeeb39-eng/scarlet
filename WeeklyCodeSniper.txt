@@ -2164,6 +2164,43 @@ local success, err = pcall(function()
         MainPage.Visible = not _isCollapsed
     end)
 
+    -- Floating circular logo toggle
+    local _guiVisible = true
+
+    local ToggleGui = Instance.new("ScreenGui")
+    ToggleGui.Name = "ScarletToggle"
+    ToggleGui.ResetOnSpawn = false
+    ToggleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ToggleGui.Parent = playerGui
+
+    local Circle = Instance.new("ImageButton")
+    Circle.Name = "ScarletCircle"
+    Circle.Size = UDim2.fromOffset(52, 52)
+    Circle.Position = UDim2.new(0, 12, 1, -72)
+    Circle.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Circle.BorderSizePixel = 0
+    Circle.Image = "https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png"
+    Circle.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    Circle.ZIndex = 10
+    Circle.Parent = ToggleGui
+
+    local CircleCorner = Instance.new("UICorner")
+    CircleCorner.CornerRadius = UDim.new(1, 0)
+    CircleCorner.Parent = Circle
+
+    local CircleStroke = Instance.new("UIStroke")
+    CircleStroke.Color = Color3.fromRGB(180, 40, 40)
+    CircleStroke.Thickness = 2
+    CircleStroke.Parent = Circle
+
+    Circle.Activated:Connect(function()
+        _guiVisible = not _guiVisible
+        GUI.Enabled = _guiVisible
+        TweenService:Create(Circle, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+            ImageColor3 = _guiVisible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(120, 120, 120)
+        }):Play()
+    end)
+
     do
         local dragging = false
         local activeDragInput
