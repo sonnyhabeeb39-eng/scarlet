@@ -2179,10 +2179,33 @@ local success, err = pcall(function()
     Circle.Position = UDim2.new(0, 12, 1, -72)
     Circle.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
     Circle.BorderSizePixel = 0
-    Circle.Image = "https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/logo.png"
-    Circle.ImageColor3 = Color3.fromRGB(255, 255, 255)
     Circle.ZIndex = 10
     Circle.Parent = ToggleGui
+
+    task.spawn(function()
+        pcall(function()
+            local env = getfenv and getfenv() or {}
+            local wf = env.writefile or writefile
+            local rf = env.readfile or readfile
+            local isf = env.isfile or isfile
+            local mkf = env.makefolder or makefolder
+            local asset = env.getcustomasset or env.getsynasset
+
+            if not (wf and asset) then return end
+
+            local folder = "ScarletHub"
+            local path = folder .. "/logo.png"
+
+            if mkf then pcall(mkf, folder) end
+
+            if not (isf and isf(path)) then
+                local data = game:HttpGet("https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png")
+                wf(path, data)
+            end
+
+            Circle.Image = asset(path)
+        end)
+    end)
 
     local CircleCorner = Instance.new("UICorner")
     CircleCorner.CornerRadius = UDim.new(1, 0)
