@@ -2,7 +2,6 @@
 -- discord.gg/aZZvNyU2vp
 
 local DISCORD = "https://discord.gg/aZZvNyU2vp"
-local KEY = "scarlethub"
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 
@@ -36,12 +35,6 @@ local Window = WindUI:CreateWindow({
     Icon = "https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png",
     Theme = "Dark",
     ToggleKey = Enum.KeyCode.RightControl,
-    KeySystem = {
-        Key = {KEY},
-        Note = "Join our Discord to get the key: discord.gg/aZZvNyU2vp",
-        URL = DISCORD,
-        SaveKey = true,
-    },
 })
 
 local alive = true
