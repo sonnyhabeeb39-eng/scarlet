@@ -798,6 +798,41 @@ local success, err = pcall(function()
         end)
     end)
 
+    -- load the bundled Scarlet background image
+    local _backgroundAsset = nil
+    pcall(function()
+        local env = getfenv and getfenv() or {}
+        local wf = env.writefile or writefile
+        local mkf = env.makefolder or makefolder
+        local asset = env.getcustomasset or env.getsynasset
+        if not (wf and asset) then return end
+        if mkf then pcall(mkf, "ScarletHub") end
+
+        local encoded = game:HttpGet("https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/ScarletBackground.jpg.b64")
+        local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        local decoded = {}
+        local buffer, bits = 0, 0
+        for i = 1, #encoded do
+            local ch = encoded:sub(i, i)
+            if ch ~= "=" then
+                local value = alphabet:find(ch, 1, true)
+                if value then
+                    buffer = buffer * 64 + value - 1
+                    bits = bits + 6
+                    if bits >= 8 then
+                        bits = bits - 8
+                        decoded[#decoded + 1] = string.char(math.floor(buffer / (2 ^ bits)) % 256)
+                        buffer = buffer % (2 ^ bits)
+                    end
+                end
+            end
+        end
+
+        local path = "ScarletHub/background.jpg"
+        wf(path, table.concat(decoded))
+        _backgroundAsset = asset(path)
+    end)
+
     -- load WindUI
     local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua"))()
 
@@ -806,11 +841,15 @@ local success, err = pcall(function()
         Folder = "ScarletHub",
         Author = "discord.gg/aZZvNyU2vp",
         Icon = "https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png",
-        Background = "https://ibb.co/FLxSH3xG",
-        BackgroundImageTransparency = 0.35,
+        Background = _backgroundAsset,
+        BackgroundImageTransparency = 0.28,
         Theme = "Dark",
         ToggleKey = Enum.KeyCode.RightControl,
     })
+
+    if _backgroundAsset then
+        pcall(function() Window:SetBackgroundImage(_backgroundAsset) end)
+    end
 
     -- paid status tag
     pcall(function()
