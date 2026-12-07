@@ -1123,7 +1123,7 @@ local success, err = pcall(function()
     local _circleDragMoved = false
     local _circleDragStart = nil
     local _circleStartPosition = nil
-    local _circleDragInput = nil
+    local _circleTouchActive = false
 
     local function _updateCircleDrag(input)
         if not _circleDragging then return end
@@ -1143,26 +1143,23 @@ local success, err = pcall(function()
             _circleDragMoved = false
             _circleDragStart = input.Position
             _circleStartPosition = Circle.Position
-            _circleDragInput = nil
-        end
-    end)
-
-    Circle.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            _circleDragInput = input
+            _circleTouchActive = input.UserInputType == Enum.UserInputType.Touch
         end
     end)
 
     UserInputService.InputChanged:Connect(function(input)
-        if _circleDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == _circleDragInput) then
+        if not _circleDragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+            or (_circleTouchActive and input.UserInputType == Enum.UserInputType.Touch) then
             _updateCircleDrag(input)
         end
     end)
 
     UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or (_circleTouchActive and input.UserInputType == Enum.UserInputType.Touch) then
             _circleDragging = false
-            _circleDragInput = nil
+            _circleTouchActive = false
         end
     end)
 
