@@ -1117,7 +1117,48 @@ local success, err = pcall(function()
         end)
     end)
 
+    -- draggable floating circle (mouse + touch)
+    local _circleDragging = false
+    local _circleDragMoved = false
+    local _circleDragStart = nil
+    local _circleStartPosition = nil
+    local _circleTouchInput = nil
+
+    Circle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            _circleDragging = true
+            _circleDragMoved = false
+            _circleDragStart = input.Position
+            _circleStartPosition = Circle.Position
+            _circleTouchInput = input.UserInputType == Enum.UserInputType.Touch and input or nil
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    _circleDragging = false
+                    _circleTouchInput = nil
+                end
+            end)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if not _circleDragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - _circleDragStart
+            if delta.Magnitude > 5 then _circleDragMoved = true end
+            Circle.Position = UDim2.new(
+                _circleStartPosition.X.Scale,
+                _circleStartPosition.X.Offset + delta.X,
+                _circleStartPosition.Y.Scale,
+                _circleStartPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
     Circle.Activated:Connect(function()
+        if _circleDragMoved then
+            _circleDragMoved = false
+            return
+        end
         _guiVisible = not _guiVisible
         Window:Toggle(_guiVisible)
         TweenService:Create(Circle, TweenInfo.new(0.15), {
