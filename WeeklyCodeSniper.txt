@@ -806,9 +806,19 @@ local success, err = pcall(function()
         Folder = "ScarletHub",
         Author = "discord.gg/aZZvNyU2vp",
         Icon = "https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png",
+        Background = "https://ibb.co/FLxSH3xG",
+        BackgroundImageTransparency = 0.35,
         Theme = "Dark",
         ToggleKey = Enum.KeyCode.RightControl,
     })
+
+    -- paid status tag
+    pcall(function()
+        Window:Tag({
+            Title = "PAID",
+            Color = Color3.fromHex("#D8B45A"),
+        })
+    end)
 
     -- tabs
     local MainTab     = Window:Tab({ Title = "Main",       Icon = "solar:bolt-bold" })
