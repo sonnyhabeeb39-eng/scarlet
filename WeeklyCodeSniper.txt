@@ -1,4 +1,4 @@
--- Clean by Prince Bot | .gg/freesource
+-- Scarlet Hub | Weekly Code Sniper | discord.gg/aZZvNyU2vp
 local success, err = pcall(function()
     print("[CZ] Initialising...")
 
@@ -844,12 +844,34 @@ local success, err = pcall(function()
     Header.ZIndex = 3
     Header.Parent = Window
 
-    local TitleLabel = makeLabel(Header, "Title", "WEEKLY CODE SNIPER",
+    local TitleLabel = makeLabel(Header, "Title", "SCARLET HUB",
         UDim2.new(1, -44, 1, 0), UDim2.fromOffset(12, 0), 15,
         Color3.fromRGB(255, 255, 255), FONT_TITLE)
     TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
     TitleLabel.TextYAlignment = Enum.TextYAlignment.Center
     addTextStroke(TitleLabel, 1.5, 0.05)
+
+    local DiscordLabel = Instance.new("TextLabel")
+    DiscordLabel.Name = "DiscordLabel"
+    DiscordLabel.Size = UDim2.new(1, -44, 0, 14)
+    DiscordLabel.Position = UDim2.fromOffset(12, 32)
+    DiscordLabel.BackgroundTransparency = 1
+    DiscordLabel.Text = "discord.gg/aZZvNyU2vp"
+    DiscordLabel.TextSize = 10
+    DiscordLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    DiscordLabel.Font = Enum.Font.Gotham
+    DiscordLabel.TextXAlignment = Enum.TextXAlignment.Left
+    DiscordLabel.ZIndex = 4
+    DiscordLabel.Parent = Header
+
+    local LogoLabel = Instance.new("ImageLabel")
+    LogoLabel.Name = "ScarletLogo"
+    LogoLabel.Size = UDim2.fromOffset(32, 32)
+    LogoLabel.Position = UDim2.new(0, -40, 0.5, -16)
+    LogoLabel.BackgroundTransparency = 1
+    LogoLabel.Image = "https://i.ibb.co/JRvQjzNN/file-000000005e5c81f5886eeb29b02b89f7.png"
+    LogoLabel.ZIndex = 4
+    LogoLabel.Parent = Header
 
     local MinimizeBtn = Instance.new("TextButton")
     MinimizeBtn.Name = "MinimizeBtn"
