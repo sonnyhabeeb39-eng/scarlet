@@ -26,7 +26,7 @@ pcall(function()
 	if getcustomasset then
 		local path = "ScarletLogo.png"
 		if not isfile(path) then
-			writefile(path, game:HttpGet("https://i.ibb.co/WJM6bvY"))
+			writefile(path, game:HttpGet("https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-logo.png"))
 		end
 		LOGO_ID = getcustomasset(path)
 	end
