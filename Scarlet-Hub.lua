@@ -71,14 +71,14 @@ task.spawn(function()
 		local videoPath = "ScarletBg.mp4"
 		if getcustomasset then
 			if not isfile(videoPath) then
-				writefile(videoPath, game:HttpGet("https://streamable.com/xdmegm"))
+				writefile(videoPath, game:HttpGet("https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-bg.mp4"))
 			end
 			local vid = Instance.new("VideoFrame", BgGui)
-			vid.Size            = UDim2.new(1, 0, 1, 0)
+			vid.Size                   = UDim2.new(1, 0, 1, 0)
 			vid.BackgroundTransparency = 1
-			vid.Video           = getcustomasset(videoPath)
-			vid.Looped          = true
-			vid.Playing         = true
+			vid.Video                  = getcustomasset(videoPath)
+			vid.Looped                 = true
+			vid.Playing                = true
 		end
 	end)
 end)
