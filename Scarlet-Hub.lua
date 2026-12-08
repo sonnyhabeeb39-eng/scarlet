@@ -39,12 +39,82 @@ local WindUI = loadstring(game:HttpGet(
 	"https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"
 ))()
 
+WindUI:SetTheme({
+	Background       = Color3.fromRGB(8, 4, 4),
+	Secondary        = Color3.fromRGB(18, 7, 7),
+	Stroke           = Color3.fromRGB(90, 15, 15),
+	Main             = Color3.fromRGB(220, 30, 30),
+	MainDark         = Color3.fromRGB(140, 15, 15),
+	Text             = Color3.fromRGB(255, 220, 220),
+	SubText          = Color3.fromRGB(180, 110, 110),
+})
+
 local Window = WindUI:CreateWindow({
 	Title  = "Scarlet Hub",
 	Icon   = LOGO_ID,
 	Theme  = "Dark",
 	Folder = "ScarletHub",
 })
+
+-- =========================================================
+-- DRAGGABLE CIRCLE TOGGLE BUTTON
+-- =========================================================
+local ToggleGui = Instance.new("ScreenGui")
+ToggleGui.Name         = "ScarletToggleBtn"
+ToggleGui.ResetOnSpawn = false
+ToggleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() ToggleGui.Parent = game:GetService("CoreGui") end)
+if not ToggleGui.Parent then ToggleGui.Parent = player:WaitForChild("PlayerGui") end
+
+local CircleBtn = Instance.new("ImageButton", ToggleGui)
+CircleBtn.Size               = UDim2.new(0, 56, 0, 56)
+CircleBtn.Position           = UDim2.new(0, 24, 0.5, -28)
+CircleBtn.BackgroundColor3   = Color3.fromRGB(14, 5, 5)
+CircleBtn.BorderSizePixel    = 0
+CircleBtn.Image              = LOGO_ID
+CircleBtn.ScaleType          = Enum.ScaleType.Fit
+CircleBtn.AutoButtonColor    = false
+Instance.new("UICorner", CircleBtn).CornerRadius = UDim.new(1, 0)
+local circleStroke = Instance.new("UIStroke", CircleBtn)
+circleStroke.Color     = Color3.fromRGB(220, 30, 30)
+circleStroke.Thickness = 2.5
+
+-- Red glow pulse
+task.spawn(function()
+	while CircleBtn and CircleBtn.Parent do
+		TweenService:Create(circleStroke, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0.6}):Play()
+		task.wait(1)
+		TweenService:Create(circleStroke, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0}):Play()
+		task.wait(1)
+	end
+end)
+
+-- Draggable
+local _cdrag, _cstart, _cpos
+CircleBtn.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		_cdrag = true; _cstart = input.Position; _cpos = CircleBtn.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then _cdrag = false end
+		end)
+	end
+end)
+local _moved = false
+UserInputService.InputChanged:Connect(function(input)
+	if _cdrag and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local d = input.Position - _cstart
+		if d.Magnitude > 4 then _moved = true end
+		CircleBtn.Position = UDim2.new(_cpos.X.Scale, _cpos.X.Offset + d.X, _cpos.Y.Scale, _cpos.Y.Offset + d.Y)
+	end
+end)
+
+local uiVisible = true
+CircleBtn.MouseButton1Up:Connect(function()
+	if _moved then _moved = false return end
+	uiVisible = not uiVisible
+	Window:ToggleVisibility()
+	circleStroke.Color = uiVisible and Color3.fromRGB(220,30,30) or Color3.fromRGB(80,15,15)
+end)
 
 -- =========================================================
 -- SHARED STATE
@@ -69,6 +139,8 @@ local autoWalk           = false
 local fpsBoostOn         = false
 local spoofMode          = "none"
 
+local antiAfkEnabled     = false
+local charSizeValue      = 1
 local isFlicking         = false
 local lastTouchTimes     = {}
 local isWallhopCD        = false
@@ -512,6 +584,33 @@ TabFeatures:Toggle({
 	end,
 })
 
+TabFeatures:Space()
+
+TabFeatures:Toggle({
+	Title    = "Anti AFK",
+	Value    = false,
+	Callback = function(v)
+		antiAfkEnabled = v
+	end,
+})
+
+TabFeatures:Slider({
+	Title = "Character Size",
+	Value = { Min = 50, Max = 300, Default = 100 },
+	Step  = 5,
+	Callback = function(v)
+		charSizeValue = v / 100
+		local char = player.Character
+		local hum  = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.BodyDepthScale.Value  = charSizeValue
+			hum.BodyHeightScale.Value = charSizeValue
+			hum.BodyWidthScale.Value  = charSizeValue
+			hum.HeadScale.Value       = charSizeValue
+		end
+	end,
+})
+
 -- ── MOVEMENT ─────────────────────────────────────────────
 local TabMovement = Window:Tab({ Title = "Movement", Icon = "activity" })
 
@@ -907,5 +1006,47 @@ if mt then
 		setreadonly(mt, true)
 	end)
 end
+
+-- Anti AFK loop
+task.spawn(function()
+	while true do
+		task.wait(60)
+		if antiAfkEnabled then
+			local VirtualUser = game:GetService("VirtualUser")
+			pcall(function()
+				player.Idled:Connect(function()
+					if antiAfkEnabled then
+						VirtualUser:CaptureController()
+						VirtualUser:ClickButton2(Vector2.new())
+					end
+				end)
+			end)
+			-- fallback: simulate movement
+			pcall(function()
+				local char = player.Character
+				local hum  = char and char:FindFirstChildOfClass("Humanoid")
+				if hum then
+					hum:Move(Vector3.new(0, 0, -1), true)
+					task.wait(0.1)
+					hum:Move(Vector3.new(0, 0, 0), true)
+				end
+			end)
+		end
+	end
+end)
+
+-- Reapply character size on respawn
+player.CharacterAdded:Connect(function(char)
+	task.wait(0.5)
+	if charSizeValue ~= 1 then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.BodyDepthScale.Value  = charSizeValue
+			hum.BodyHeightScale.Value = charSizeValue
+			hum.BodyWidthScale.Value  = charSizeValue
+			hum.HeadScale.Value       = charSizeValue
+		end
+	end
+end)
 
 print("[SCARLET HUB] Loaded — discord.gg/xcPbb5Z5P")
