@@ -61,17 +61,31 @@ local Window = WindUI:CreateWindow({
 	Folder = "ScarletHub",
 })
 
--- Find the ScreenGui WindUI just created by diffing
+-- Find WindUI's ScreenGui — wait up to 3s for it to appear
 local WindGui = nil
-task.wait(0.1)
-for _, g in ipairs(game:GetService("CoreGui"):GetChildren()) do
-	if g:IsA("ScreenGui") and not _guisBefore[g] then WindGui = g break end
-end
-if not WindGui then
-	for _, g in ipairs(player:WaitForChild("PlayerGui"):GetChildren()) do
-		if g:IsA("ScreenGui") and not _guisBefore[g] then WindGui = g break end
+task.spawn(function()
+	for _ = 1, 30 do
+		task.wait(0.1)
+		for _, g in ipairs(game:GetService("CoreGui"):GetChildren()) do
+			if g:IsA("ScreenGui") and not _guisBefore[g] and g.Name ~= "ScarletToggleBtn" and g.Name ~= "ScarletBg" then
+				WindGui = g
+				-- also set DisplayOrder so our bg sits behind it
+				g.DisplayOrder = 10
+				break
+			end
+		end
+		if not WindGui then
+			for _, g in ipairs(player:WaitForChild("PlayerGui"):GetChildren()) do
+				if g:IsA("ScreenGui") and not _guisBefore[g] and g.Name ~= "ScarletToggleBtn" and g.Name ~= "ScarletBg" then
+					WindGui = g
+					g.DisplayOrder = 10
+					break
+				end
+			end
+		end
+		if WindGui then break end
 	end
-end
+end)
 
 -- =========================================================
 -- VIDEO BACKGROUND
@@ -79,23 +93,35 @@ end
 task.spawn(function()
 	pcall(function()
 		local BgGui = Instance.new("ScreenGui")
-		BgGui.Name         = "ScarletBg"
-		BgGui.ResetOnSpawn = false
-		BgGui.DisplayOrder = -999
+		BgGui.Name           = "ScarletBg"
+		BgGui.ResetOnSpawn   = false
+		BgGui.DisplayOrder   = 1   -- behind WindUI (which we set to 10)
+		BgGui.IgnoreGuiInset = true
 		pcall(function() BgGui.Parent = game:GetService("CoreGui") end)
 		if not BgGui.Parent then BgGui.Parent = player:WaitForChild("PlayerGui") end
 
-		local videoPath = "ScarletBg.mp4"
+		-- Black base so there's always something
+		local base = Instance.new("Frame", BgGui)
+		base.Size            = UDim2.new(1, 0, 1, 0)
+		base.BackgroundColor3= Color3.fromRGB(0, 0, 0)
+		base.BorderSizePixel = 0
+		base.ZIndex          = 1
+
 		if getcustomasset then
+			local videoPath = "ScarletBg.mp4"
 			if not isfile(videoPath) then
-				writefile(videoPath, game:HttpGet("https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-bg.mp4"))
+				writefile(videoPath, game:HttpGet(
+					"https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-bg.mp4"
+				))
 			end
 			local vid = Instance.new("VideoFrame", BgGui)
 			vid.Size                   = UDim2.new(1, 0, 1, 0)
 			vid.BackgroundTransparency = 1
 			vid.Video                  = getcustomasset(videoPath)
 			vid.Looped                 = true
-			vid.Playing                = true
+			vid.ZIndex                 = 2
+			task.wait(0.5)
+			vid.Playing = true
 		end
 	end)
 end)
@@ -154,18 +180,35 @@ end)
 
 local uiVisible = true
 
-CircleBtn.MouseButton1Up:Connect(function()
+CircleBtn.MouseButton1Click:Connect(function()
 	if _moved then _moved = false return end
 	uiVisible = not uiVisible
-	if WindGui then
-		WindGui.Enabled = uiVisible
+	-- Toggle every ScreenGui that isn't ours
+	local targets = {}
+	for _, g in ipairs(game:GetService("CoreGui"):GetChildren()) do
+		if g:IsA("ScreenGui")
+		and g.Name ~= "ScarletToggleBtn"
+		and g.Name ~= "ScarletBg"
+		and g.Name ~= "RobloxGui"
+		and not _guisBefore[g] then
+			table.insert(targets, g)
+		end
+	end
+	for _, g in ipairs(player:WaitForChild("PlayerGui"):GetChildren()) do
+		if g:IsA("ScreenGui")
+		and g.Name ~= "ScarletToggleBtn"
+		and g.Name ~= "ScarletBg"
+		and not _guisBefore[g] then
+			table.insert(targets, g)
+		end
+	end
+	for _, g in ipairs(targets) do
+		g.Enabled = uiVisible
 	end
 	circleStroke.Color = uiVisible
 		and Color3.fromRGB(220, 30, 30)
 		or  Color3.fromRGB(60, 10, 10)
-	TweenService:Create(CircleBtn, TweenInfo.new(0.2), {
-		BackgroundTransparency = uiVisible and 0 or 0.4,
-	}):Play()
+	CircleBtn.BackgroundTransparency = uiVisible and 0 or 0.5
 end)
 
 -- =========================================================
