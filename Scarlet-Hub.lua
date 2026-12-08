@@ -21,9 +21,7 @@ player.CharacterAdded:Connect(function(c) character = c end)
 
 local DISCORD_INVITE = "https://discord.gg/xcPbb5Z5P"
 
--- NOTE: replace with your rbxassetid after uploading at create.roblox.com
--- ibb.co links do NOT work inside Roblox
-local LOGO_ID = "rbxassetid://140466936910510"
+local LOGO_ID = "https://i.ibb.co/WJM6bvY"
 
 -- =========================================================
 -- WIND UI LOADER
