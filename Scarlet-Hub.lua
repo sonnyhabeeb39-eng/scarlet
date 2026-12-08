@@ -21,7 +21,16 @@ player.CharacterAdded:Connect(function(c) character = c end)
 
 local DISCORD_INVITE = "https://discord.gg/xcPbb5Z5P"
 
-local LOGO_ID = "https://i.ibb.co/WJM6bvY"
+local LOGO_ID = "rbxassetid://140466936910510"
+pcall(function()
+	if getcustomasset then
+		local path = "ScarletLogo.png"
+		if not isfile(path) then
+			writefile(path, game:HttpGet("https://i.ibb.co/WJM6bvY"))
+		end
+		LOGO_ID = getcustomasset(path)
+	end
+end)
 
 -- =========================================================
 -- WIND UI LOADER
