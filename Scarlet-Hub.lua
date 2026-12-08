@@ -57,6 +57,33 @@ local Window = WindUI:CreateWindow({
 })
 
 -- =========================================================
+-- VIDEO BACKGROUND
+-- =========================================================
+task.spawn(function()
+	pcall(function()
+		local BgGui = Instance.new("ScreenGui")
+		BgGui.Name         = "ScarletBg"
+		BgGui.ResetOnSpawn = false
+		BgGui.DisplayOrder = -999
+		pcall(function() BgGui.Parent = game:GetService("CoreGui") end)
+		if not BgGui.Parent then BgGui.Parent = player:WaitForChild("PlayerGui") end
+
+		local videoPath = "ScarletBg.mp4"
+		if getcustomasset then
+			if not isfile(videoPath) then
+				writefile(videoPath, game:HttpGet("https://streamable.com/xdmegm"))
+			end
+			local vid = Instance.new("VideoFrame", BgGui)
+			vid.Size            = UDim2.new(1, 0, 1, 0)
+			vid.BackgroundTransparency = 1
+			vid.Video           = getcustomasset(videoPath)
+			vid.Looped          = true
+			vid.Playing         = true
+		end
+	end)
+end)
+
+-- =========================================================
 -- DRAGGABLE CIRCLE TOGGLE BUTTON
 -- =========================================================
 local ToggleGui = Instance.new("ScreenGui")
@@ -109,10 +136,38 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 
 local uiVisible = true
+-- Find the WindUI ScreenGui to toggle
+local function getWindGui()
+	for _, gui in ipairs(({pcall(function() return game:GetService("CoreGui") end)})[2] and game:GetService("CoreGui"):GetChildren() or {}) do
+		if gui:IsA("ScreenGui") and (gui.Name:lower():find("wind") or gui.Name == "ScarletHub") then
+			return gui
+		end
+	end
+	for _, gui in ipairs(player:WaitForChild("PlayerGui"):GetChildren()) do
+		if gui:IsA("ScreenGui") and (gui.Name:lower():find("wind") or gui.Name == "ScarletHub") then
+			return gui
+		end
+	end
+end
+
 CircleBtn.MouseButton1Up:Connect(function()
 	if _moved then _moved = false return end
 	uiVisible = not uiVisible
-	Window:ToggleVisibility()
+	-- Try WindUI method first, fall back to direct GUI toggle
+	pcall(function()
+		local wGui = getWindGui()
+		if wGui then
+			wGui.Enabled = uiVisible
+		end
+	end)
+	-- Also try any method WindUI exposes
+	pcall(function()
+		if uiVisible then
+			Window.Gui.Enabled = true
+		else
+			Window.Gui.Enabled = false
+		end
+	end)
 	circleStroke.Color = uiVisible and Color3.fromRGB(220,30,30) or Color3.fromRGB(80,15,15)
 end)
 
