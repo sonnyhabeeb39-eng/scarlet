@@ -59,6 +59,9 @@ local Window = WindUI:CreateWindow({
 	Icon   = LOGO_ID,
 	Theme  = "Dark",
 	Folder = "ScarletHub",
+	OpenButton = {
+		Enabled = false, -- use Scarlet's custom circle button instead
+	},
 })
 
 -- Find WindUI's ScreenGui — wait up to 3s for it to appear
@@ -148,31 +151,12 @@ end)
 
 local uiVisible = true
 
-CircleBtn.MouseButton1Click:Connect(function()
+CircleBtn.Activated:Connect(function()
 	if _moved then _moved = false return end
 	uiVisible = not uiVisible
-	-- Toggle every ScreenGui that isn't ours
-	local targets = {}
-	for _, g in ipairs(game:GetService("CoreGui"):GetChildren()) do
-		if g:IsA("ScreenGui")
-		and g.Name ~= "ScarletToggleBtn"
-		and g.Name ~= "ScarletBg"
-		and g.Name ~= "RobloxGui"
-		and not _guisBefore[g] then
-			table.insert(targets, g)
-		end
-	end
-	for _, g in ipairs(player:WaitForChild("PlayerGui"):GetChildren()) do
-		if g:IsA("ScreenGui")
-		and g.Name ~= "ScarletToggleBtn"
-		and g.Name ~= "ScarletBg"
-		and not _guisBefore[g] then
-			table.insert(targets, g)
-		end
-	end
-	for _, g in ipairs(targets) do
-		g.Enabled = uiVisible
-	end
+	pcall(function()
+		Window:Toggle()
+	end)
 	circleStroke.Color = uiVisible
 		and Color3.fromRGB(220, 30, 30)
 		or  Color3.fromRGB(60, 10, 10)
