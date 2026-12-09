@@ -40,13 +40,13 @@ local WindUI = loadstring(game:HttpGet(
 ))()
 
 WindUI:SetTheme({
-	Background       = Color3.fromRGB(8, 4, 4),
-	Secondary        = Color3.fromRGB(18, 7, 7),
-	Stroke           = Color3.fromRGB(90, 15, 15),
-	Main             = Color3.fromRGB(220, 30, 30),
-	MainDark         = Color3.fromRGB(140, 15, 15),
-	Text             = Color3.fromRGB(255, 220, 220),
-	SubText          = Color3.fromRGB(180, 110, 110),
+	Background       = Color3.fromRGB(5, 3, 6),       -- near-black with a red undertone
+	Secondary        = Color3.fromRGB(15, 5, 10),     -- deep burgundy panels
+	Stroke           = Color3.fromRGB(105, 18, 38),   -- dark crimson borders
+	Main             = Color3.fromRGB(185, 20, 55),   -- rich crimson accents
+	MainDark         = Color3.fromRGB(105, 8, 28),    -- muted deep-red controls
+	Text             = Color3.fromRGB(250, 232, 236),
+	SubText          = Color3.fromRGB(170, 125, 138),
 })
 
 -- Snapshot all existing GUIs before WindUI creates its window
