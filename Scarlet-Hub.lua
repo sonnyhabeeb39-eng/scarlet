@@ -88,44 +88,11 @@ task.spawn(function()
 end)
 
 -- =========================================================
--- VIDEO BACKGROUND
+-- BACKGROUND DISABLED
+-- The former full-screen VideoFrame could render black over the game
+-- when the local video asset failed to load. Keep the game unobstructed.
 -- =========================================================
-task.spawn(function()
-	pcall(function()
-		local BgGui = Instance.new("ScreenGui")
-		BgGui.Name           = "ScarletBg"
-		BgGui.ResetOnSpawn   = false
-		BgGui.DisplayOrder   = -1000 -- keep the background behind Roblox and library UI
-		BgGui.IgnoreGuiInset = true
-		pcall(function() BgGui.Parent = game:GetService("CoreGui") end)
-		if not BgGui.Parent then BgGui.Parent = player:WaitForChild("PlayerGui") end
 
-		-- Black base so there's always something
-		local base = Instance.new("Frame", BgGui)
-		base.Size            = UDim2.new(1, 0, 1, 0)
-		base.BackgroundColor3= Color3.fromRGB(0, 0, 0)
-		base.BackgroundTransparency = 1 -- never paint an opaque full-screen black layer
-		base.BorderSizePixel = 0
-		base.ZIndex          = 1
-
-		if getcustomasset then
-			local videoPath = "ScarletBg.mp4"
-			if not isfile(videoPath) then
-				writefile(videoPath, game:HttpGet(
-					"https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-bg.mp4"
-				))
-			end
-			local vid = Instance.new("VideoFrame", BgGui)
-			vid.Size                   = UDim2.new(1, 0, 1, 0)
-			vid.BackgroundTransparency = 1
-			vid.Video                  = getcustomasset(videoPath)
-			vid.Looped                 = true
-			vid.ZIndex                 = 2
-			task.wait(0.5)
-			vid.Playing = true
-		end
-	end)
-end)
 
 -- =========================================================
 -- DRAGGABLE CIRCLE TOGGLE BUTTON
