@@ -499,12 +499,25 @@ local THEME = {
 if Airflow.ThemePresets then Airflow.ThemePresets.Robscript = THEME end
 pcall(function() Airflow:SetDefaultTheme(THEME) end)
 
+-- Scarlet Hub logo (downloaded from GitHub, converted via getcustomasset)
+local SCARLET_LOGO = "rbxassetid://140466936910510"
+pcall(function()
+	if getcustomasset then
+		local path = "ScarletLogo.png"
+		if not isfile(path) then
+			writefile(path, game:HttpGet("https://raw.githubusercontent.com/sonnyhabeeb39-eng/scarlet/main/scarlet-logo.png"))
+		end
+		SCARLET_LOGO = getcustomasset(path)
+	end
+end)
+
 local Window = Airflow:CreateWindow({
 	Name = "Scarlet Hub",
 	LoadingSubtitle = "Arsenal V1.0",
 	Size = UDim2.fromOffset(780, 540),
 	MinSize = Vector2.new(700, 420),
-	OpenButton = { Title = "Menu", Icon = "wind" },
+	Icon = SCARLET_LOGO,
+	OpenButton = { Title = "Menu", Icon = SCARLET_LOGO },
 	Backdrop = { Weather = "Fireflies", Tint = 0.35 },
 	Theme = THEME,
 	ConfigurationSaving = { Enabled = true, FolderName = "ScarletHubArsenal" },
@@ -512,6 +525,7 @@ local Window = Airflow:CreateWindow({
 		Title = "Scarlet Hub",
 		Welcome = "Welcome back,",
 		Tier = "Premium",
+		Icon = SCARLET_LOGO,
 		Stats = { "Players", "Session", "FPS", "Ping", "Game", "Executor" },
 	},
 })
