@@ -1,16 +1,4 @@
---[[
-    Scarlet Hub  |  Arsenal V1.0  |  MOBILE ONLY
-    Game   : Arsenal (place 286090429)
-    UI     : Airflow (Robly) - 2 kolom Left / Right, tombol "Menu" melayang
-    Tab    : Visual | Combat | Weapon | Player | Farm | Misc | Settings
-    Catatan: semua kontrol dibuat untuk layar sentuh (tombol melayang, tanpa keyboard)
-    Discord: https://discord.gg/xcPbb5Z5P
-    Made by Marcus
-]]
 
---------------------------------------------------------------------------------
--- load library
---------------------------------------------------------------------------------
 local UI_SOURCES = {
 	"https://raw.githubusercontent.com/bobloscript/Robly_Airflow/main/Source.luau",
 	"https://raw.githubusercontent.com/PookiePepelsss/Airflow-UI/refs/heads/main/Source.luau",
@@ -31,9 +19,6 @@ if not Airflow then
 	return
 end
 
---------------------------------------------------------------------------------
--- services & guard re-execute
---------------------------------------------------------------------------------
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -53,8 +38,8 @@ _G.__ARHUB = GEN
 
 local HAS_DRAW = (typeof(Drawing) == "table") or (type(Drawing) == "userdata")
 
-local H = {}          -- fungsi bersama antar modul
-local CFG = {}        -- konfigurasi per modul
+local H = {}          
+local CFG = {}        
 local STAT = { fps = 0, ping = 0 }
 
 local CLEAN = {}
@@ -96,9 +81,6 @@ local guiParent
 pcall(function() guiParent = gethui and gethui() end)
 guiParent = guiParent or lp:WaitForChild("PlayerGui")
 
---------------------------------------------------------------------------------
--- drawing pool
---------------------------------------------------------------------------------
 local pool = {}
 local dummy = setmetatable({}, {
 	__newindex = function() end,
@@ -126,9 +108,6 @@ end)
 
 H.make, H.kill = make, kill
 
---------------------------------------------------------------------------------
--- data game (Arsenal): Status / NRPBS / ScoreFolder / wkspc
---------------------------------------------------------------------------------
 local function pv(p, folder, child, fallback)
 	local f = p:FindFirstChild(folder)
 	if not f then return fallback end
@@ -141,7 +120,6 @@ end
 
 local function levelOf(p) return tonumber(pv(p, "Status", "Level", 0)) or 0 end
 
--- HP asli ada di NRPBS.Health (Humanoid.Health selalu 100)
 local function hpOf(p, hum)
 	local v = tonumber(pv(p, "NRPBS", "Health", nil))
 	if v then return v end
@@ -196,7 +174,6 @@ local function ffaFlag()
 	return true
 end
 
--- mode: AutoDetect | TeamMatch | FreeForAll-FFA
 local function teamGame(mode)
 	if mode == "TeamMatch" then return true end
 	if mode == "FreeForAll-FFA" then return false end
@@ -224,10 +201,6 @@ local function myHum()
 end
 H.myRoot, H.myHum = myRoot, myHum
 
---------------------------------------------------------------------------------
--- line of sight (wall check) - dipakai ESP, aimbot, silent aim, farm
---------------------------------------------------------------------------------
--- Part transparan DAN tidak collidable bukan dinding buat peluru, jadi difilter
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 rayParams.IgnoreWater = true
@@ -279,7 +252,6 @@ loop(1, function()
 	refreshFilter()
 end, "filter")
 
--- true = tidak ada penghalang antara kamera dan titik
 local function visible(worldPos)
 	local cam = workspace.CurrentCamera
 	if not cam then return true end
@@ -288,9 +260,6 @@ local function visible(worldPos)
 end
 H.visible = visible
 
---------------------------------------------------------------------------------
--- klik / tembak (mobile executor beda-beda, jadi ada beberapa jalur)
---------------------------------------------------------------------------------
 local VIM
 pcall(function() VIM = game:GetService("VirtualInputManager") end)
 
@@ -339,10 +308,6 @@ function H.fireTap()
 end
 onUnload(function() H.fireUp() end)
 
---------------------------------------------------------------------------------
--- tombol melayang gaya premium (kotak gelap: judul / ON-OFF / garis). Bisa digeser.
--- tap (jari tidak bergerak > 10 px) = ON/OFF fitur, sinkron dengan toggle di menu
---------------------------------------------------------------------------------
 local btnGui = Instance.new("ScreenGui")
 btnGui.Name = "ARHub_Buttons"
 btnGui.ResetOnSpawn = false
@@ -351,7 +316,7 @@ btnGui.DisplayOrder = 950
 btnGui.Parent = guiParent
 onUnload(function() pcall(function() btnGui:Destroy() end) end)
 
-local ACCENT = Color3.fromHex("#FF3B7F") -- mutable: ikut warna tema UI (H.setAccent)
+local ACCENT = Color3.fromHex("#FF3B7F") 
 local OFFCOL = Color3.fromRGB(110, 110, 126)
 local TweenService = game:GetService("TweenService")
 local TINFO = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -462,7 +427,6 @@ function H.floatButton(title, pos)
 	return obj
 end
 
--- saklar: tombol melayang + toggle menu saling sinkron
 function H.switch(title, pos, tbl, key, onChange)
 	local btn = H.floatButton(title, pos)
 	local sw = { btn = btn, tog = nil, busy = false }
@@ -481,9 +445,6 @@ function H.switch(title, pos, tbl, key, onChange)
 	return sw
 end
 
---------------------------------------------------------------------------------
--- tema + window
---------------------------------------------------------------------------------
 local THEME = {
 	Background = Color3.fromHex("#0A0A0C"),
 	Surface = Color3.fromHex("#141418"),
@@ -499,7 +460,6 @@ local THEME = {
 if Airflow.ThemePresets then Airflow.ThemePresets.Robscript = THEME end
 pcall(function() Airflow:SetDefaultTheme(THEME) end)
 
--- Scarlet Hub logo (downloaded from GitHub, converted via getcustomasset)
 local SCARLET_LOGO = "rbxassetid://140466936910510"
 pcall(function()
 	if getcustomasset then
@@ -555,7 +515,6 @@ local Tabs = {
 	Settings = mkTab("Settings", "settings"),
 }
 
--- sub tab: kalau library punya API sub tab dipakai, kalau tidak jatuh ke tab induk (nama groupbox diberi awalan)
 function H.subTab(tab, name, icon)
 	for _, m in ipairs({ "CreateSubTab", "CreateSubtab", "AddSubTab", "CreateSection" }) do
 		local f = tab[m]
@@ -578,7 +537,6 @@ function H.subTab(tab, name, icon)
 	}
 end
 
--- tombol melayang ikut warna aksen tema UI
 function H.setAccent(c)
 	if typeof(c) ~= "Color3" then return end
 	ACCENT = c
@@ -608,8 +566,6 @@ do
 	end, "accentsync")
 end
 
--- master switch per group: "Active Hack" + tombol melayang "Show Button".
--- U = pilihan user per fitur, tbl[key] baru aktif kalau master ON.
 function H.gate(title, pos, tbl, keys, after)
 	local G = { on = false, button = true, U = {} }
 	for _, k in ipairs(keys) do G.U[k] = tbl[k] and true or false end
@@ -622,7 +578,6 @@ function H.gate(title, pos, tbl, keys, after)
 	return G
 end
 
--- pembungkus kecil biar bikin kontrol UI ringkas (+ Flag otomatis per groupbox)
 local function flagOf(prefix, name)
 	return ((prefix .. name):gsub("[^%w]", ""))
 end
@@ -665,7 +620,6 @@ local function box(tab, name, side)
 	return w
 end
 
--- pembungkus kecil biar bikin kontrol UI ringkas (+ Flag otomatis per groupbox)
 local function flagOf(prefix, name)
 	return ((prefix .. name):gsub("[^%w]", ""))
 end
@@ -708,9 +662,6 @@ local function box(tab, name, side)
 	return w
 end
 
---------------------------------------------------------------------------------
--- TAB VISUAL : ESP (sub tab MANAGER + COLLOR)
---------------------------------------------------------------------------------
 do
 local ELEMENTS = { "Box", "Line", "Name", "Health", "Kill", "Level", "Weapon", "Skeleton", "Distance", "Highlight" }
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
@@ -724,9 +675,8 @@ local V = {
 	offscreen = true, arrowSize = 12, arrowPov = 170,
 	arrowEnemy = Color3.fromRGB(255, 72, 88), arrowTeam = Color3.fromRGB(80, 190, 255),
 
-	-- efek premium: selalu aktif otomatis (tanpa toggle)
 	visCheck = true, outline = true,
-	-- Esp Selected: target apa yang kena ESP
+	
 	selTeam = false, selEnemy = true,
 
 	el = {
@@ -764,9 +714,6 @@ hlFolder.Name = "ARHub_HL"
 hlFolder.Parent = guiParent
 onUnload(function() pcall(function() hlFolder:Destroy() end) end)
 
---------------------------------------------------------------------------------
--- objek per player
---------------------------------------------------------------------------------
 local BONES = {
 	{ "Head", "UpperTorso" }, { "UpperTorso", "LowerTorso" },
 	{ "UpperTorso", "LeftUpperArm" }, { "LeftUpperArm", "LeftLowerArm" }, { "LeftLowerArm", "LeftHand" },
@@ -849,9 +796,6 @@ local function setHighlight(p, char, color)
 	h.Enabled = true
 end
 
---------------------------------------------------------------------------------
--- box
---------------------------------------------------------------------------------
 local function seg(line, sh, a, b, color, thick)
 	if V.outline then
 		sh.From = a sh.To = b sh.Thickness = thick + 2 sh.Visible = true
@@ -908,7 +852,7 @@ end
 
 local function projBounds(char, root)
 	local head = char:FindFirstChild("Head")
-	-- offset tetap (bukan head.Size) biar box tidak melar saat Hitbox Expander aktif
+	
 	local topPos = head and (head.Position + Vector3.new(0, 0.95, 0))
 		or (root.Position + Vector3.new(0, 3, 0))
 	local lf, rf = char:FindFirstChild("LeftFoot"), char:FindFirstChild("RightFoot")
@@ -931,7 +875,6 @@ local function hpColor(frac, full)
 	return yellow:Lerp(full, (frac - 0.5) * 2)
 end
 
--- arah panah di pinggir layar untuk musuh di luar layar
 local function drawArrow(s, root, color, vp)
 	if not V.offscreen then s.arrow.Visible = false return end
 	local mid = Vector2.new(vp.X / 2, vp.Y / 2)
@@ -951,9 +894,6 @@ local function drawArrow(s, root, color, vp)
 	s.arrow.Visible = true
 end
 
---------------------------------------------------------------------------------
--- render satu player
---------------------------------------------------------------------------------
 local function textWidth(o, str, ts)
 	o.Size = ts
 	o.Text = str
@@ -969,7 +909,7 @@ local function renderPlayer(p, camPos, vp, now)
 	if not char then hideSet(s) setHighlight(p, nil, nil) return false end
 
 	local mate = isMate(p, V.mode)
-	-- Team Check ON = tim selalu disembunyikan (menang atas toggle Team di Esp Selected)
+	
 	if mate and (V.teamCheck or not V.selTeam) then hideSet(s) setHighlight(p, nil, nil) return false end
 	if (not mate) and not V.selEnemy then hideSet(s) setHighlight(p, nil, nil) return false end
 
@@ -981,7 +921,6 @@ local function renderPlayer(p, camPos, vp, now)
 
 	if el.Highlight then setHighlight(p, char, pal.Highlight) else setHighlight(p, nil, nil) end
 
-	-- wall check (dicek ~8x per detik per player)
 	local vc = visCache[p]
 	if not vc then vc = { t = 0, v = true } visCache[p] = vc end
 	if V.visCheck and now - vc.t > 0.12 then
@@ -1011,7 +950,6 @@ local function renderPlayer(p, camPos, vp, now)
 	local lvl = el.Level and levelOf(p) or 0
 	local hasTopText = el.Name or lvl > 0
 
-	-- box + fill
 	if el.Box then
 		drawBox(s, V.boxStyle, minX, minY, w, h, root, tint(pal.Box), V.boxThick)
 	else
@@ -1027,7 +965,6 @@ local function renderPlayer(p, camPos, vp, now)
 		s.fill.Visible = false
 	end
 
-	-- esp line (Esp Position = asal garis: Top / Center / Bottom)
 	if el.Line then
 		local o, target
 		if V.position == "Center" then
@@ -1055,7 +992,6 @@ local function renderPlayer(p, camPos, vp, now)
 		s.tracer.Visible = false s.tracerSh.Visible = false
 	end
 
-	-- health bar (gradient merah > kuning > hijau) + angka
 	local hpNow = hpOf(p, hum)
 	local frac = math.clamp(hpNow / math.max(maxHpOf(p, hum), 1), 0, 1)
 	if el.Health then
@@ -1076,7 +1012,6 @@ local function renderPlayer(p, camPos, vp, now)
 		s.hpBg.Visible = false s.hp.Visible = false s.hpTxt.Visible = false
 	end
 
-	-- skeleton
 	if el.Skeleton then
 		for i, bone in ipairs(BONES) do
 			local line = s.bone[i]
@@ -1097,7 +1032,6 @@ local function renderPlayer(p, camPos, vp, now)
 		hideList(s.bone)
 	end
 
-	-- head circle
 	if V.headCircle then
 		local head = char:FindFirstChild("Head")
 		local sp = head and camera:WorldToViewportPoint(head.Position)
@@ -1113,10 +1047,8 @@ local function renderPlayer(p, camPos, vp, now)
 		s.head.Visible = false s.headSh.Visible = false
 	end
 
-	-- teks: tiap elemen berdiri sendiri (tanpa panel)
 	for _, o in pairs(s.t) do o.Visible = false end
 
-	-- Name + Level di atas box
 	if hasTopText then
 		local nm, lv = s.t.Name, s.t.Level
 		local nameStr = el.Name and p.DisplayName or nil
@@ -1135,7 +1067,6 @@ local function renderPlayer(p, camPos, vp, now)
 		end
 	end
 
-	-- Distance, Weapon, Kill di bawah box (tiap baris terpisah)
 	local y = maxY + 3
 	local function put(key, str, col)
 		local o = s.t[key]
@@ -1157,9 +1088,6 @@ local function renderPlayer(p, camPos, vp, now)
 	return true
 end
 
---------------------------------------------------------------------------------
--- ESP item (HP Jar / Ammo Box)
---------------------------------------------------------------------------------
 local items = {}
 
 local function instPos(inst)
@@ -1271,9 +1199,6 @@ local function clearItems()
 	for inst in pairs(items) do removeItem(inst) end
 end
 
---------------------------------------------------------------------------------
--- debug panel (bisa digeser dengan jari)
---------------------------------------------------------------------------------
 local dbgGui = Instance.new("ScreenGui")
 dbgGui.Name = "ARHub_Debug"
 dbgGui.ResetOnSpawn = false
@@ -1353,9 +1278,6 @@ local function updateDebug()
 	}, "\n")
 end
 
---------------------------------------------------------------------------------
--- loop utama
---------------------------------------------------------------------------------
 bindFrame("ESP", Enum.RenderPriority.Camera.Value + 2, function()
 	camera = workspace.CurrentCamera
 	if not camera then return end
@@ -1394,9 +1316,6 @@ end)
 
 H.espStats = VS
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local SubManager = H.subTab(Tabs.Visual, "MANAGER", "sliders-horizontal")
 local SubColor = H.subTab(Tabs.Visual, "COLLOR", "palette")
 
@@ -1462,9 +1381,6 @@ colorGroup("Esp Hp jar Color", V.hpCol, "Right", { "Name", "Distance", "Highligh
 applyDebugStyle()
 end
 
---------------------------------------------------------------------------------
--- TAB COMBAT : Aimbot (Camlock), Silent Aim, Hitbox Expander, Hit Feedback
---------------------------------------------------------------------------------
 do
 local PRIORITIES = { "AllCloset", "LowHP", "NearestDistance" }
 
@@ -1502,9 +1418,6 @@ local function selfAlive()
 	return hpOf(lp, hum) > 0
 end
 
---------------------------------------------------------------------------------
--- pemilihan target (dipakai Aimbot + Silent Aim)
---------------------------------------------------------------------------------
 local function partFor(char, which, mid)
 	local root = char:FindFirstChild("HumanoidRootPart")
 	if which == "Random" then
@@ -1569,9 +1482,6 @@ local function pickTarget(o)
 end
 H.pickTarget = pickTarget
 
---------------------------------------------------------------------------------
--- AIMBOT (camlock) - hanya menggerakkan kamera
---------------------------------------------------------------------------------
 local aimCircle = make("Circle", { Thickness = 1.5, NumSides = 64, Filled = false, Transparency = 0.8 })
 local aimSw = H.switch("Aimbot", UDim2.new(0.07, 0, 0.30, 0), A, "on", function(v)
 	if not v then A.target = nil end
@@ -1579,7 +1489,6 @@ end)
 local aimBtn = aimSw.btn
 aimBtn.setVisible(A.button)
 
--- aimbot selalu mengunci selama ON (tanpa Hold / Toggle)
 local function aimActive()
 	return A.on and selfAlive()
 end
@@ -1598,7 +1507,7 @@ bindFrame("Aimbot", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not aimActive() then A.target = nil return end
 
 	local pick
-	-- target lama tetap dipakai selama masih valid (anti loncat-loncat)
+	
 	if A.target then
 		local char = aliveChar(A.target)
 		if char then
@@ -1631,9 +1540,6 @@ bindFrame("Aimbot", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	cam.CFrame = cf:Lerp(want, alpha)
 end)
 
---------------------------------------------------------------------------------
--- SILENT AIM : bengkokkan ray tembakan milik game
---------------------------------------------------------------------------------
 local GREF = {}
 H.hookStatus = "belum dipasang"
 H.saPart = nil
@@ -1680,7 +1586,6 @@ end
 H.game = GREF
 H.resolveGame = resolveGame
 
--- hasil: ray baru (arah) atau nil
 local function redirect(origin, direction)
 	if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then return nil end
 	local len = direction.Magnitude
@@ -1742,7 +1647,7 @@ function H.installHooks()
 		if _G.__ARHUB_CASTHOOK then status[#status + 1] = "cast" end
 	elseif type(hookmetamethod) == "function" and type(getnamecallmethod) == "function"
 		and type(checkcaller) == "function" then
-		-- cadangan: hook __namecall Raycast (kurang akurat, tapi jalan di executor tanpa hookfunction)
+		
 		if not _G.__ARHUB_NCHOOK then
 			local ok = pcall(function()
 				local old
@@ -1822,9 +1727,6 @@ bindFrame("SilentAim", Enum.RenderPriority.Camera.Value + 1, function()
 	H.saPart = pick and pick.part or nil
 end)
 
---------------------------------------------------------------------------------
--- HITBOX EXPANDER
---------------------------------------------------------------------------------
 local HB_PARTS = {
 	Hitbox = { "Hitbox" }, HeadHB = { "HeadHB" }, Head = { "Head", "HeadHB" },
 	All = { "Hitbox", "HeadHB", "Head" },
@@ -1895,9 +1797,6 @@ end)
 local hbBtn = hbSw.btn
 hbBtn.setVisible(HB.button)
 
---------------------------------------------------------------------------------
--- HIT FEEDBACK : hit sound, kill sound, hit marker (dari ScoreFolder lokal)
---------------------------------------------------------------------------------
 local SOUNDS = {
 	Hitmarker = "rbxassetid://160248522", Headshot = "rbxassetid://6383936267",
 	Kill = "rbxassetid://3120609515", Click = "rbxassetid://7286442500", Bell = "rbxassetid://8214292746",
@@ -1972,9 +1871,6 @@ loop(0.05, function()
 	prevStat.dmg, prevStat.kills, prevStat.hs = dmg, kills, hs
 end, "hitfeedback")
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 H.combatSub = {
 	LEGIT = H.subTab(Tabs.Combat, "LEGIT", "crosshair"),
 	RAGE = H.subTab(Tabs.Combat, "RAGE", "flame"),
@@ -2025,7 +1921,6 @@ Sil.button("Hook Status", "info", function()
 end)
 Sil.button("Reset Button Position", "refresh-cw", function() saBtn.reset() end)
 
-
 local Fb = box(H.combatSub.LEGIT, "Hit Feedback", "Right")
 Fb.toggle("Hit Sound", "Bunyi tiap kena musuh", HF, "hitSound")
 Fb.drop("Hit Sound Type", SOUND_LIST, HF, "hitSnd")
@@ -2042,9 +1937,6 @@ Fb.button("Test Hit", "play", function()
 end)
 end
 
---------------------------------------------------------------------------------
--- TRIGERBOT : tembak otomatis saat musuh tepat di crosshair + joystick custom
---------------------------------------------------------------------------------
 do
 local T = {
 	on = false, button = true,
@@ -2062,9 +1954,6 @@ local GuiService = game:GetService("GuiService")
 local VIMt
 pcall(function() VIMt = game:GetService("VirtualInputManager") end)
 
---------------------------------------------------------------------------------
--- cara menembak
---------------------------------------------------------------------------------
 local function midPoint()
 	local vp = workspace.CurrentCamera.ViewportSize
 	return math.floor(vp.X / 2), math.floor(vp.Y / 2)
@@ -2081,7 +1970,6 @@ local function vimClick()
 	return ok
 end
 
--- cari tombol tembak bawaan game (eksperimen, dicari lewat nama)
 local fireBtn, fireScan = nil, -10
 local function findFireButton()
 	if fireBtn and fireBtn.Parent then return fireBtn end
@@ -2128,7 +2016,7 @@ local function shoot()
 	elseif m == "Touch Fire Button" then
 		if not touchFire() then H.fireTap() end
 	else
-		-- Auto: di HP mouse1click executor sering "ada tapi tidak berefek", jadi pakai VIM dulu
+		
 		if UserInputService.TouchEnabled then
 			if not vimClick() then H.fireTap() end
 		else
@@ -2137,9 +2025,6 @@ local function shoot()
 	end
 end
 
---------------------------------------------------------------------------------
--- deteksi target
---------------------------------------------------------------------------------
 local tgParams = RaycastParams.new()
 tgParams.FilterType = Enum.RaycastFilterType.Include
 
@@ -2167,7 +2052,6 @@ end
 
 local AIMPARTS = { "Head", "HeadHB", "UpperTorso", "Hitbox", "HumanoidRootPart" }
 
--- return: kena crosshair?, posisi target di dalam lingkaran (buat Assist)
 local function scan()
 	local cam = workspace.CurrentCamera
 	if not cam then return false, nil end
@@ -2216,7 +2100,7 @@ bindFrame("Trigger", Enum.RenderPriority.Camera.Value + 2, function()
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	if not hum or hpOf(lp, hum) <= 0 then return end
 	local hit, aimPos = scan()
-	-- Assist: geser kamera pelan ke target di dalam lingkaran supaya peluru benar-benar kena
+	
 	if T.assist and aimPos and T.mode == "DrawPOV" then
 		local cam = workspace.CurrentCamera
 		cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(cam.CFrame.Position, aimPos), 0.35)
@@ -2236,16 +2120,10 @@ bindFrame("Trigger", Enum.RenderPriority.Camera.Value + 2, function()
 	end)
 end)
 
---------------------------------------------------------------------------------
--- tombol melayang [Trigger]
---------------------------------------------------------------------------------
 local trSw = H.switch("Trigger", UDim2.new(0.07, 0, 0.54, 0), T, "on")
 local trBtn = trSw.btn
 trBtn.setVisible(T.button)
 
---------------------------------------------------------------------------------
--- joystick custom (muncul hanya saat Trigerbot aktif + Joystick Active)
---------------------------------------------------------------------------------
 local joyGui = Instance.new("ScreenGui")
 joyGui.Name = "ARHub_Joystick"
 joyGui.ResetOnSpawn = false
@@ -2349,7 +2227,6 @@ track(UserInputService.InputEnded:Connect(function(input)
 	if joyInput and input == joyInput then joyReset() dragFrom = nil end
 end))
 
--- sembunyikan joystick bawaan game selama joystick custom aktif
 local hiddenStick = {}
 local function setNativeStick(hide)
 	local pg = lp:FindFirstChild("PlayerGui")
@@ -2388,9 +2265,6 @@ bindFrame("JoystickMove", Enum.RenderPriority.Input.Value + 1, function()
 end)
 onUnload(function() setNativeStick(false) pcall(function() povCircle.Visible = false end) end)
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local Tr = box(H.combatSub.RAGE, "Trigerbot", "Right")
 trSw.tog = Tr.toggle("Trigerbot", "Tembak otomatis saat musuh di crosshair", T, "on", function(v) trSw.set(v, true) end)
 Tr.toggle("Show Trigerbot Button", "Tombol [Trigger] On/Off melayang (bisa digeser)", T, "button", function(v) trBtn.setVisible(v) end)
@@ -2420,13 +2294,6 @@ Tr.button("Reset Position", "refresh-cw", function()
 end)
 end
 
---------------------------------------------------------------------------------
--- TAB COMBAT : Wallbang + Projectile Weapons
--- Dasar (hasil baca kode game): GeneralFunctions.gethitlist & GravityRaycastModule.projectileshoot
--- membangun daftar ray-ignore yang berisi workspace.Map.Clips. Hook __index membuat "Map.Clips"
--- mengembalikan Map itu sendiri, jadi seluruh Map ikut diabaikan oleh ray peluru.
--- BELUM DIUJI di executor / server (server bisa saja memvalidasi hit).
---------------------------------------------------------------------------------
 do
 local W = {
 	on = false, button = true, method = "Map Ignore", range = 12, jitter = 0.3,
@@ -2438,9 +2305,6 @@ local PJ = {
 }
 CFG.wb, CFG.pj = W, PJ
 
---------------------------------------------------------------------------------
--- WALLBANG
---------------------------------------------------------------------------------
 H.wbStatus = "belum dipasang"
 
 local function idxHandler(self)
@@ -2450,7 +2314,7 @@ local function idxHandler(self)
 end
 
 local function installIndexHook()
-	_G.__ARHUB_IDX_H = idxHandler -- handler terbaru dipakai walau hook dipasang oleh eksekusi sebelumnya
+	_G.__ARHUB_IDX_H = idxHandler 
 	if _G.__ARHUB_IDXHOOK then return true end
 	if not (type(hookmetamethod) == "function" and type(newcclosure) == "function" and type(checkcaller) == "function") then
 		return false
@@ -2472,7 +2336,6 @@ local function installIndexHook()
 	return ok
 end
 
--- Origin Shift: ray tembak dimulai W.range stud lebih maju (lewat dinding tipis di depan lu)
 function H.wbCast(ray)
 	if _G.__ARHUB ~= GEN or not (W.on and W.method == "Origin Shift") then return nil end
 	local o, d = ray.Origin, ray.Direction
@@ -2518,9 +2381,6 @@ onUnload(function()
 	H.wbCast = nil
 end)
 
---------------------------------------------------------------------------------
--- PROJECTILE : No Bullet Drop + Silent Aim Projectile (hanya senjata yang pelurunya dibuat klien)
---------------------------------------------------------------------------------
 H.pjStatus = "belum dipasang"
 local pjModGrav, pjOrigShoot
 local pjClient, pjOrigCreate
@@ -2617,9 +2477,6 @@ bindFrame("ProjectileAim", Enum.RenderPriority.Camera.Value + 2, function()
 	PJ.point = point
 end)
 
---------------------------------------------------------------------------------
--- UI (sub tab BETA)
---------------------------------------------------------------------------------
 local Wb = box(H.combatSub.BETA, "Wallbang", "Right")
 wbSw.tog = Wb.toggle("Wallbang (Server Validation?)", "Peluru menembus tembok (BELUM DIUJI, server bisa saja menolak hit)", W, "on", function(v) wbSw.set(v, true) end)
 Wb.toggle("Show Button Wallbang", "Tombol [Wallbang] On/Off melayang (bisa digeser)", W, "button", function(v) wbBtn.setVisible(v) end)
@@ -2657,9 +2514,6 @@ Pj.slider("Projectile Max Dist", 100, 3000, 50, " studs", PJ, "maxDist")
 Pj.info("Cakupan", "Hanya senjata yang pelurunya dibuat klien (Slingshot, Ice Stars, Crossbow/Arrow, dll). Rocket & Grenade (M79, Arm Cannon) disimulasikan server, jadi tidak terpengaruh.")
 end
 
---------------------------------------------------------------------------------
--- TAB WEAPON : Gun Mods
---------------------------------------------------------------------------------
 do
 local W = {
 	inf1 = false, inf2 = false, inf3 = false, infRange = false,
@@ -2674,7 +2528,6 @@ local function wkspc(name)
 	return w and w:FindFirstChild(name)
 end
 
--- gun yang sedang dipegang
 local function heldName()
 	local n = toolOf(lp)
 	if n ~= "" then return n end
@@ -2696,9 +2549,6 @@ local function heldGun()
 	return (wf and n ~= "") and wf:FindFirstChild(n) or nil
 end
 
---------------------------------------------------------------------------------
--- engine value mod: ubah ValueBase di ReplicatedStorage.Weapons + simpan nilai asli
---------------------------------------------------------------------------------
 local FIELDS = {
 	rapid = { FireRate = true, BFireRate = true, FireDelay = true },
 	auto = { Auto = true, AutoFire = true, Automatic = true, AutoShoot = true, AutoGun = true },
@@ -2776,15 +2626,11 @@ end
 loop(0.2, applyMods, "gunmods")
 onUnload(restoreAllMods)
 
---------------------------------------------------------------------------------
--- infinite ammo
---------------------------------------------------------------------------------
 local function setCurse(on)
 	local c = wkspc("CurrentCurse")
 	if c then pcall(function() c.Value = on and "Infinite Ammo" or "" end) end
 end
 
--- V2: paksa angka ammo di GUI
 loop(0.05, function()
 	if not W.inf2 then return end
 	local vars = lp.PlayerGui:FindFirstChild("GUI")
@@ -2796,7 +2642,6 @@ loop(0.05, function()
 	if b then b.Value = 99 end
 end, "inf2")
 
--- V3: isi ulang ammo di state internal game (tanpa ubah GUI)
 loop(0.05, function()
 	if not W.inf3 then return end
 	local st = H.game and H.game.state
@@ -2814,9 +2659,6 @@ onUnload(function()
 	_G.__ARHUB_NORECOIL = false
 end)
 
---------------------------------------------------------------------------------
--- Arms & Gun Skin (viewmodel first person: Camera.Arms)
---------------------------------------------------------------------------------
 local K = {
 	arm = false, armMat = "ForceField", armColor = Color3.fromRGB(255, 59, 127),
 	gun = false, gunMat = "Neon", gunColor = Color3.fromRGB(80, 255, 140),
@@ -2908,9 +2750,6 @@ bindFrame("Skin", Enum.RenderPriority.Camera.Value + 6, function()
 end)
 onUnload(function() skinRestore(nil) end)
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local GKEYS = { "inf1", "inf2", "inf3", "infRange", "rapid", "auto", "fastReload", "noRecoil", "noRecoilV2", "bullet", "noSpread", "noSpreadV2" }
 local lastCurse = false
 local G
@@ -3004,12 +2843,6 @@ GunV.toggle("Gun Rainbow Color Skin", "Warna senjata berganti pelangi (menimpa G
 GunV.slider("Gun Rainbow Color Speed", 1, 30, 1, "", K, "gunRainbowSpeed")
 end
 
---------------------------------------------------------------------------------
--- TAB COSMETIC + ACCOUNT
--- Sumber daftar: ReplicatedStorage.ItemData.Images.<Melees|Skins|Announcers|Cards|Crate>
--- Apply: nilai lp.Data.<Melee|Skin|Announcer|Card> (client) + event lokal CharacterLoaded
--- Stats Spoofer: event lokal Events.GetStatData (hanya terlihat di layar lu)
---------------------------------------------------------------------------------
 do
 local C = {
 	melee = "", ann = "", crate = "", skin = "", card = "",
@@ -3047,9 +2880,6 @@ local LISTS = {
 }
 C.melee, C.skin, C.ann, C.card, C.crate = LISTS.Melees[1], LISTS.Skins[1], LISTS.Announcers[1], LISTS.Cards[1], LISTS.Crate[1]
 
---------------------------------------------------------------------------------
--- preview gambar item (muncul sebentar di pojok kanan atas)
---------------------------------------------------------------------------------
 local pvGui = Instance.new("ScreenGui")
 pvGui.Name = "ARHub_Preview"
 pvGui.ResetOnSpawn = false
@@ -3087,9 +2917,6 @@ local function preview(cat, name)
 	task.delay(3, function() if pvToken == my then pvImg.Visible = false end end)
 end
 
---------------------------------------------------------------------------------
--- cari nama dari kotak Search (cocok sebagian, tidak peka huruf besar/kecil)
---------------------------------------------------------------------------------
 local function findMatch(cat, q)
 	q = (q or ""):lower()
 	if q == "" then return nil end
@@ -3099,12 +2926,9 @@ local function findMatch(cat, q)
 	return nil
 end
 
---------------------------------------------------------------------------------
--- apply / reset (nilai asli disimpan buat Reset)
---------------------------------------------------------------------------------
 local FIELD = { Melees = "Melee", Skins = "Skin", Announcers = "Announcer", Cards = "Card" }
-local applied = {}   -- cat -> nama yang dipasang
-local origVal = {}   -- cat -> nilai asli
+local applied = {}   
+local origVal = {}   
 
 local function dataFolder() return lp:FindFirstChild("Data") end
 
@@ -3116,8 +2940,6 @@ local function refreshSkin(name)
 	end)
 end
 
--- melee: setelah Data.Melee diganti, muat ulang karakter di sisi klien (jalur CharacterLoaded)
--- supaya state senjata dibangun ulang. Kalau serangan masih mati, penyebabnya server (loadout asli).
 local function refreshMelee()
 	task.spawn(function()
 		task.wait(0.15)
@@ -3173,7 +2995,6 @@ local function doReset(cat)
 	notify(FIELD[cat], "Dikembalikan ke nilai awal", "Info")
 end
 
--- pasang ulang otomatis (respawn / game menimpa nilai)
 loop(2, function()
 	for cat, name in pairs(applied) do
 		local d = dataFolder()
@@ -3207,9 +3028,6 @@ local function pickDrop(gb, label, cat, selKey)
 	gb.drop(label, LISTS[cat], C, selKey, function(v) preview(cat, v) end)
 end
 
---------------------------------------------------------------------------------
--- UI : COSMETIC
---------------------------------------------------------------------------------
 local Mel = box(Tabs.Cosmetic, "Melee Skin", "Left")
 pickDrop(Mel, "Select Melee", "Melees", "melee")
 search(Mel, "Search Melee", "meleeQ", "Melees", "melee")
@@ -3259,9 +3077,6 @@ search(Cd, "Search Card", "cardQ", "Cards", "card")
 Cd.button("Apply Card", "check", function() doApply("Cards", "card", "cardQ") end)
 Cd.button("Reset Card", "undo", function() doReset("Cards") end)
 
---------------------------------------------------------------------------------
--- ACCOUNT : Stats Spoofer (event lokal GetStatData, hanya di layar lu)
---------------------------------------------------------------------------------
 local function fireStats()
 	local ok = pcall(function()
 		firesignal(RS.Events.GetStatData.OnClientEvent, {
@@ -3320,26 +3135,23 @@ St.button("Scan Game Data", "search", function()
 end)
 end
 
---------------------------------------------------------------------------------
--- TAB PLAYER : camera, movement, regedit, anti-aim
---------------------------------------------------------------------------------
 do
 local P = {
-	-- camera
+	
 	fov = 70, fovSet = false,
 	tp = false, tpDist = 6, tpHeight = 2, tpX = 0, hideArm = false, hideChar = false,
-	-- movement
+	
 	walk = false, walkMethod = "CFrame", walkSpeed = 40,
 	jump = false, jumpMethod = "Velocity", jumpPower = 60,
 	fly = false, flySpeed = 60,
 	grav = false, gravValue = 56,
-	-- regedit
+	
 	noclip = false, infJump = false, bunny = false, bhop = false, bhopBoost = 6,
-	-- anti-aim
+	
 	aa = false, aaMode = "Spin", aaSpeed = 30, aaJitter = 80,
 	aaScrRange = 2, aaScrRate = 6,
 	aaRollSpeed = 20, aaRollRate = 2, aaScrRot = 4,
-	-- tombol melayang
+	
 	btnCam = true, btnAA = true,
 }
 CFG.p = P
@@ -3354,9 +3166,6 @@ local function fixCollision(char)
 	end
 end
 
---------------------------------------------------------------------------------
--- movement: fly, speed, bhop, bunny hop, noclip
---------------------------------------------------------------------------------
 local flyBV
 local function stopFly()
 	if flyBV then flyBV:Destroy() flyBV = nil end
@@ -3375,7 +3184,6 @@ bindFrame("PlayerMove", Enum.RenderPriority.Character.Value + 1, function(dt)
 	local hum, root = myHum(), myRoot()
 	if not (hum and root and cam) then return end
 
-	-- FLY (joystick = arah kamera)
 	if P.fly then
 		if not flyBV or not flyBV.Parent then
 			flyBV = Instance.new("BodyVelocity")
@@ -3396,7 +3204,7 @@ bindFrame("PlayerMove", Enum.RenderPriority.Character.Value + 1, function(dt)
 		else
 			flyBV.Velocity = Vector3.zero
 		end
-		-- badan menghadap kamera, kecuali Anti-Aim lagi muter
+		
 		if not P.aa then
 			root.CFrame = CFrame.new(root.Position, root.Position + Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z))
 		end
@@ -3404,7 +3212,6 @@ bindFrame("PlayerMove", Enum.RenderPriority.Character.Value + 1, function(dt)
 		stopFly()
 	end
 
-	-- SPEED HACK (WalkSpeed direset game, jadi gerakkan root part)
 	if P.walk and not P.fly then
 		local md = hum.MoveDirection
 		if md.Magnitude > 0.05 then
@@ -3420,7 +3227,6 @@ bindFrame("PlayerMove", Enum.RenderPriority.Character.Value + 1, function(dt)
 		end
 	end
 
-	-- BUNNY HOP (lompat terus walau diam) & BHOP (lompat hanya saat jalan)
 	if (P.bunny or P.bhop) and not P.fly and GROUND[hum:GetState()] then
 		local md = hum.MoveDirection
 		local moving = md.Magnitude > 0.1
@@ -3432,7 +3238,6 @@ bindFrame("PlayerMove", Enum.RenderPriority.Character.Value + 1, function(dt)
 		end
 	end
 
-	-- NOCLIP
 	if P.noclip then
 		local c = lp.Character
 		if c then
@@ -3445,7 +3250,6 @@ end)
 
 local blockSpinRef
 
--- jump hack (kekuatan lompat)
 local function bindJump(char)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
@@ -3478,9 +3282,6 @@ track(UserInputService.JumpRequest:Connect(function()
 	if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
 end))
 
---------------------------------------------------------------------------------
--- anti-aim: arah badan diputar LANGSUNG tiap frame (tetap muter walau jalan/lari/lompat/terbang)
---------------------------------------------------------------------------------
 local aaAngle, aaSign = 0, 1
 local aaBlock, aaRot
 local function blockSpin(char)
@@ -3511,14 +3312,10 @@ local function unblockSpin()
 end
 onUnload(function() unblockSpin() stopFly() end)
 
--- Chaos: anggota badan saling tukar posisi + dirotasi acak, badan BERGULING ke arah acak yang
--- ganti-ganti. Semua lewat Motor6D.C0 (visual). HumanoidRootPart tidak diputar/dimiringkan dan tidak
--- diberi gaya, jadi karakter tidak terbang. Bagian badan (selain root) dibuat tidak collidable selama
--- Chaos supaya gulingan tidak mendorong karakter.
 local SLOTS = { "Neck", "RightShoulder", "LeftShoulder", "RightHip", "LeftHip" }
 local EXTRA = { "RightElbow", "LeftElbow", "RightKnee", "LeftKnee", "Waist" }
 local ROOTS = { "Root", "RootJoint" }
-local joints = setmetatable({}, { __mode = "k" }) -- Motor6D -> C0 asli
+local joints = setmetatable({}, { __mode = "k" }) 
 local scrambled, scrAcc = false, 0
 local rollAxis, rollDir, rollAngle, rollAcc = Vector3.new(0, 1, 0), 1, 0, 0
 local rollJoint
@@ -3547,8 +3344,8 @@ local function randUnit()
 end
 
 local function scramble(char)
-	local k = math.clamp(P.aaScrRange / 8, 0, 1) -- 0 = tidak ada tukar posisi, 8 = tukar penuh
-	local rk = math.clamp(P.aaScrRot / 8, 0, 1)  -- 0 = tanpa rotasi acak, 8 = sampai 180 derajat
+	local k = math.clamp(P.aaScrRange / 8, 0, 1) 
+	local rk = math.clamp(P.aaScrRot / 8, 0, 1)  
 	local ms = {}
 	for _, n in ipairs(SLOTS) do
 		local m = jointOf(char, n)
@@ -3618,7 +3415,6 @@ local function rollStep(char, dt)
 	end
 end
 
--- bagian badan non-root tidak collidable selama Chaos (anti terbang)
 local function softBody(char)
 	for _, part in ipairs(char:GetDescendants()) do
 		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and part.CanCollide then
@@ -3663,14 +3459,14 @@ bindFrame("AntiAim", Enum.RenderPriority.Character.Value + 3, function(dt)
 		return
 	end
 	if P.aaMode == "Spin" then
-		-- speed 5..100 -> 180..3600 derajat per detik
+		
 		aaAngle = (aaAngle + P.aaSpeed * 36 * dt) % 360
 		root.CFrame = CFrame.new(pos) * CFrame.Angles(0, math.rad(aaAngle), 0)
 	else
 		local look = cam.CFrame.LookVector
 		local flat = Vector3.new(look.X, 0, look.Z)
 		if flat.Magnitude < 0.01 then return end
-		local base = CFrame.lookAt(pos, pos - flat) -- membelakangi arah kamera
+		local base = CFrame.lookAt(pos, pos - flat) 
 		if P.aaMode == "Jitter" then
 			aaSign = -aaSign
 			base = base * CFrame.Angles(0, math.rad(aaSign * P.aaJitter), 0)
@@ -3680,9 +3476,6 @@ bindFrame("AntiAim", Enum.RenderPriority.Character.Value + 3, function(dt)
 	root.AssemblyAngularVelocity = Vector3.zero
 end)
 
---------------------------------------------------------------------------------
--- camera: FOV, third person, hide arm, hide character
---------------------------------------------------------------------------------
 bindFrame("CameraFOV", Enum.RenderPriority.Camera.Value + 5, function()
 	if not P.fovSet then return end
 	local cam = workspace.CurrentCamera
@@ -3713,9 +3506,6 @@ bindFrame("CameraTP", Enum.RenderPriority.Camera.Value + 4, function()
 	end
 end)
 
---------------------------------------------------------------------------------
--- gravity (nilai asli disimpan, dikembalikan saat mati / unload)
---------------------------------------------------------------------------------
 local origGrav = workspace.Gravity
 local gravWas = false
 loop(0.1, function()
@@ -3732,9 +3522,6 @@ onUnload(function()
 	if gravWas then pcall(function() workspace.Gravity = origGrav end) end
 end)
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local GKEYS_M = { "walk", "jump", "grav", "fly" }
 local GKEYS_X = { "noclip", "infJump", "bunny", "bhop" }
 
@@ -3750,7 +3537,6 @@ GX = H.gate("Extra Move", UDim2.new(0.93, 0, 0.38, 0), P, GKEYS_X, function()
 end)
 local xsw = GX.sw
 
--- tombol Camera = Third Person On/Off, tombol Anti-Aim = Anti-Aim On/Off (sinkron dengan toggle menu)
 local camSw = H.switch("Camera", UDim2.new(0.93, 0, 0.50, 0), P, "tp")
 camSw.btn.setVisible(true)
 local aaSw = H.switch("Anti-Aim", UDim2.new(0.93, 0, 0.62, 0), P, "aa", function(v)
@@ -3808,9 +3594,6 @@ AA.slider("Roll Speed", 1, 50, 1, "", P, "aaRollSpeed")
 AA.slider("Roll Change Rate", 1, 10, 1, "/s", P, "aaRollRate")
 end
 
---------------------------------------------------------------------------------
--- TAB FARM : auto farm kill + utilitas
---------------------------------------------------------------------------------
 do
 local F = {
 	on = false, priority = "NearestDistance", behind = 3, height = 2,
@@ -3879,7 +3662,6 @@ bindFrame("Farm", Enum.RenderPriority.Camera.Value + 1, function()
 	if not (root and hum and cam) then H.fireUp() return end
 	if hpOf(lp, hum) <= 0 then H.fireUp() farm.target = nil return end
 
-	-- cek target lama masih hidup
 	if farm.target then
 		local char = aliveChar(farm.target)
 		if not char then
@@ -3906,9 +3688,6 @@ bindFrame("Farm", Enum.RenderPriority.Camera.Value + 1, function()
 	if F.fire then H.fireDown() else H.fireUp() end
 end)
 
--- Auto Collect / Auto Heal (Teleport Self)
--- Item di Debris (DeadHP / DeadAmmo) diambil lewat sentuhan di SERVER. Memindahkan item di klien tidak
--- direplikasi, jadi yang dipindah adalah badan lu: ke posisi item, tahan sebentar, lalu balik.
 local colBusy = false
 local colTried = setmetatable({}, { __mode = "k" })
 loop(0.12, function()
@@ -3962,9 +3741,6 @@ loop(0.12, function()
 	colBusy = false
 end, "farmcollect")
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local Auto = box(Tabs.Farm, "Auto Farm", "Left")
 Auto.toggle("Auto Farm Kill", "Teleport ke belakang musuh, bidik kepala, tembak (RISIKO BAN)", F, "on", farmSetup)
 Auto.drop("Farm Priority", { "NearestDistance", "LowHP" }, F, "priority")
@@ -3995,9 +3771,6 @@ end)
 Util.info("Metode klik", "Tembak otomatis memakai: " .. tostring(H.clickHow) .. ". Kalau 'none', executor lu tidak punya cara klik dan Auto Fire tidak bisa menembak.")
 end
 
---------------------------------------------------------------------------------
--- TAB MISC : world, performa, FPS card, server
---------------------------------------------------------------------------------
 do
 local M = {
 	fullbright = false, noFog = false, xray = false,
@@ -4013,9 +3786,6 @@ local M = {
 }
 CFG.m = M
 
---------------------------------------------------------------------------------
--- fps & ping
---------------------------------------------------------------------------------
 local fpsAcc, fpsN = 0, 0
 bindFrame("Stats", Enum.RenderPriority.Last.Value, function(dt)
 	fpsAcc, fpsN = fpsAcc + dt, fpsN + 1
@@ -4027,7 +3797,6 @@ bindFrame("Stats", Enum.RenderPriority.Last.Value, function(dt)
 	end
 end)
 
--- geser objek GUI dengan jari (hanya kalau tidak dikunci)
 local function makeDraggable(obj, isLocked)
 	local dragging, dInput, dStart, sPos = false, nil, nil, nil
 	obj.InputBegan:Connect(function(input)
@@ -4055,7 +3824,6 @@ hudGui.DisplayOrder = 940
 hudGui.Parent = guiParent
 onUnload(function() pcall(function() hudGui:Destroy() end) end)
 
--- kartu FPS & Ping
 local STAT_HOME = UDim2.new(0.5, -60, 0, 4)
 local statLbl = Instance.new("TextLabel")
 statLbl.Active = true
@@ -4094,9 +3862,6 @@ loop(0.5, function()
 	end
 end, "statlabel")
 
---------------------------------------------------------------------------------
--- world: nilai asli disimpan, dikembalikan saat fitur dimatikan
---------------------------------------------------------------------------------
 local orig = {
 	Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime, GlobalShadows = Lighting.GlobalShadows,
 	Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient,
@@ -4130,7 +3895,7 @@ end
 local was = {}
 local atmoOrig, atmoMade, atmoWas = nil, nil, false
 loop(0.2, function()
-	-- cahaya
+	
 	if M.fullbright or M.ambOn then
 		if M.fullbright then
 			Lighting.Brightness = 2
@@ -4145,7 +3910,7 @@ loop(0.2, function()
 		restoreLighting({ "Brightness", "Ambient", "OutdoorAmbient" })
 		was.light = false
 	end
-	-- bayangan
+	
 	if M.fullbright or M.rmShadow or not M.shadows then
 		Lighting.GlobalShadows = false
 		was.shadow = true
@@ -4153,7 +3918,7 @@ loop(0.2, function()
 		restoreLighting({ "GlobalShadows" })
 		was.shadow = false
 	end
-	-- jam
+	
 	if M.timeOn then
 		Lighting.ClockTime = M.timeValue
 		was.time = true
@@ -4161,7 +3926,7 @@ loop(0.2, function()
 		restoreLighting({ "ClockTime" })
 		was.time = false
 	end
-	-- kabut
+	
 	if M.noFog then
 		Lighting.FogEnd = 1e9
 		Lighting.FogStart = 1e9 - 1
@@ -4170,7 +3935,7 @@ loop(0.2, function()
 		restoreLighting({ "FogEnd", "FogStart" })
 		was.fog = false
 	end
-	-- atmosfer
+	
 	if M.atmoOn or M.noFog then
 		local a = Lighting:FindFirstChildOfClass("Atmosphere")
 		if not a then
@@ -4214,7 +3979,6 @@ onUnload(function()
 	end
 end)
 
--- FOV
 local origFov
 bindFrame("FovChanger", Enum.RenderPriority.Camera.Value + 5, function()
 	local cam = workspace.CurrentCamera
@@ -4228,7 +3992,6 @@ bindFrame("FovChanger", Enum.RenderPriority.Camera.Value + 5, function()
 	end
 end)
 
--- X Ray
 local xSaved = setmetatable({}, { __mode = "k" })
 local function xray(on)
 	if on then
@@ -4250,9 +4013,6 @@ end
 loop(4, function() if M.xray then xray(true) end end, "xray")
 onUnload(function() xray(false) end)
 
---------------------------------------------------------------------------------
--- performa (semua bisa dikembalikan)
---------------------------------------------------------------------------------
 local fxSaved = setmetatable({}, { __mode = "k" })
 local fxConn
 local function fxWant(d)
@@ -4341,9 +4101,6 @@ local function boost(on)
 end
 onUnload(function() boost(false) end)
 
-
---------------------------------------------------------------------------------
--- kill bricks: part di workspace.Map.Killers dimatikan CanTouch-nya
 local kbSaved = setmetatable({}, { __mode = "k" })
 local function kbScan(on)
 	if on then
@@ -4366,9 +4123,6 @@ end
 loop(5, function() if M.killBricks then kbScan(true) end end, "killbricks")
 onUnload(function() kbScan(false) end)
 
---------------------------------------------------------------------------------
--- anti afk
---------------------------------------------------------------------------------
 pcall(function()
 	local vu = game:GetService("VirtualUser")
 	track(lp.Idled:Connect(function()
@@ -4380,9 +4134,6 @@ pcall(function()
 	end))
 end)
 
---------------------------------------------------------------------------------
--- server
---------------------------------------------------------------------------------
 local function hop(pickKind)
 	local req = (syn and syn.request) or http_request or request or (http and http.request)
 	local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100"
@@ -4424,9 +4175,6 @@ local function rejoin()
 	end
 end
 
---------------------------------------------------------------------------------
--- UI
---------------------------------------------------------------------------------
 local TW = H.subTab(Tabs.Misc, "WORLD", "globe")
 local TP = H.subTab(Tabs.Misc, "PERFORMANCE", "gauge")
 local TS = H.subTab(Tabs.Misc, "SERVER", "server")
@@ -4497,15 +4245,11 @@ Srv.button("Copy JobId", "clipboard-copy", function()
 end)
 end
 
---------------------------------------------------------------------------------
--- TAB SETTINGS : config manager, theme manager, about, unload
---------------------------------------------------------------------------------
 do
 local S = Tabs.Settings
 local SubAbout = H.subTab(S, "MADE BY", "heart")
 local SubMgr = H.subTab(S, "MANAGER", "settings")
 
--- Config/Theme Manager: coba di sub tab dulu, kalau library tidak mendukung jatuh ke tab Settings
 local function manager(method, opts)
 	local ok = pcall(function() SubMgr[method](SubMgr, opts) end)
 	if not ok then pcall(function() S[method](S, opts) end) end
