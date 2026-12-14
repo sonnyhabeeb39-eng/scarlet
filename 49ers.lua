@@ -130,11 +130,16 @@ local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))
 local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
 local Options = Library.Options
 
--- paid feature gate
--- dm Marcus on discord: discord.gg/Yx6zY77RCS
+-- feature gate (currently set to FREE promo mode — flip FREE_PROMO to false to restore paid labels)
+local FREE_PROMO = true
 local function ScarletPaidLock(container, label)
-    container:AddLabel('🔒 ' .. label .. ' — paid feature', true)
-    container:AddLabel('dm Marcus to unlock → discord.gg/Yx6zY77RCS', true)
+    if FREE_PROMO then
+        container:AddLabel('🎁 ' .. label .. ' — FREE for a limited time', true)
+        container:AddLabel('join → discord.gg/xcPbb5Z5P', true)
+    else
+        container:AddLabel('🔒 ' .. label .. ' — paid feature', true)
+        container:AddLabel('dm Marcus to unlock → discord.gg/xcPbb5Z5P', true)
+    end
 end
 local Toggles = Library.Toggles
 getgenv().Toggles = Toggles
@@ -200,7 +205,7 @@ getgenv().ScarletApplyUiLayering = applyScarletUiLayering
 
 local Window = Library:CreateWindow({
     Title = 'Scarlet',
-    Footer = 'by Marcus and Talos | discord.gg/Yx6zY77RCS',
+    Footer = 'by Marcus and Talos | discord.gg/xcPbb5Z5P',
     Center = true,
     AutoShow = true,
     Resizable = true,
@@ -500,7 +505,7 @@ local Tabs = {
 }
 
 do
-    local SCARLET_DISCORD = 'https://discord.gg/Yx6zY77RCS'
+    local SCARLET_DISCORD = 'https://discord.gg/xcPbb5Z5P'
     local creditsBox = Tabs.Credits:AddLeftGroupbox('Scarlet', 'info')
 
     creditsBox:AddLabel('This script is made by Marcus and Talos.', true)
