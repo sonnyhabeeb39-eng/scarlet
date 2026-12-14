@@ -512,7 +512,7 @@ local Window = Rayfield:CreateWindow({
     LoadingTitle = "Scarlet Hub",
     LoadingSubtitle = "Scarlet TSW",
     ConfigurationSaving = {Enabled = true, FolderName = "ScarletTSW", FileName = "Config_v2"},
-    Discord = {Enabled = false, Invite = "noinvitelink", RememberJoins = true},
+    Discord = {Enabled = true, Invite = "xcPbb5Z5P", RememberJoins = true},
     KeySystem = false,
     Theme = {
         TextColor = Color3.fromRGB(240,240,240),
