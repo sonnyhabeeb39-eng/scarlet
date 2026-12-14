@@ -8463,6 +8463,266 @@ TabPerformance:CreateParagraph({
     Content = "Rendering changes can improve FPS and reduce client load. Actual server ping is controlled by the network/server and cannot be reliably lowered by a client script."
 })
 
+
+-- ===================== Scarlet Advanced Performance (ported) =====================
+local scarletPerfOriginals = {}
+local function scarletSaveAttr(obj, key, val)
+    pcall(function() obj:SetAttribute("ScarletOrig_" .. key, val) end)
+end
+local function scarletGetAttr(obj, key)
+    local ok, v = pcall(function() return obj:GetAttribute("ScarletOrig_" .. key) end)
+    if ok then return v end
+    return nil
+end
+
+local ScarletPerf = {}
+
+function ScarletPerf.applyBareFx(enabled)
+    for _, obj in ipairs(game:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Enabled", obj.Enabled)
+                    obj.Enabled = false
+                else
+                    local prev = scarletGetAttr(obj, "Enabled")
+                    if prev ~= nil then obj.Enabled = prev end
+                end
+            end)
+        end
+    end
+end
+
+function ScarletPerf.applyMinimalRender(enabled)
+    pcall(function()
+        local ugs = UserSettings():GetService("UserGameSettings")
+        ugs.GraphicsQualityLevel = enabled and 1 or 10
+    end)
+    pcall(function()
+        for _, eff in ipairs(Lighting:GetChildren()) do
+            if eff:IsA("PostEffect") then eff.Enabled = not enabled end
+        end
+    end)
+end
+
+function ScarletPerf.applyDisableTextures(enabled)
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Material", tostring(obj.Material.Name))
+                    obj.Material = Enum.Material.SmoothPlastic
+                else
+                    local prev = scarletGetAttr(obj, "Material")
+                    if prev and Enum.Material[prev] then obj.Material = Enum.Material[prev] end
+                end
+            end)
+        end
+    end
+end
+
+function ScarletPerf.applyRemoveGrass(enabled)
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and (obj.Name:lower():find("grass") or (obj.Material and obj.Material.Name == "Grass")) then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Transparency", obj.Transparency)
+                    obj.Transparency = 1
+                else
+                    local prev = scarletGetAttr(obj, "Transparency")
+                    if prev ~= nil then obj.Transparency = prev end
+                end
+            end)
+        end
+    end
+end
+
+function ScarletPerf.applyDisableAtmosphere(enabled)
+    local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+    if atmo then pcall(function() atmo.Enabled = not enabled end) end
+end
+
+function ScarletPerf.applyDisableSkybox(enabled)
+    local sky = Lighting:FindFirstChildOfClass("Sky")
+    if sky then pcall(function() sky.Enabled = not enabled end) end
+end
+
+function ScarletPerf.applyDisableReflections(enabled)
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Reflectance", obj.Reflectance)
+                    obj.Reflectance = 0
+                else
+                    local prev = scarletGetAttr(obj, "Reflectance")
+                    if prev ~= nil then obj.Reflectance = prev end
+                end
+            end)
+        end
+    end
+end
+
+function ScarletPerf.applyUnlimitedFps(enabled)
+    pcall(function() if setfpscap then setfpscap(enabled and 0 or 60) end end)
+end
+
+function ScarletPerf.applyHideOtherPlayers(enabled)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            local char = plr.Character
+            if char then
+                for _, obj in ipairs(char:GetDescendants()) do
+                    if obj:IsA("BasePart") or obj:IsA("Decal") then
+                        pcall(function()
+                            if enabled then
+                                scarletSaveAttr(obj, "Transparency", obj.Transparency)
+                                obj.Transparency = 1
+                            else
+                                local prev = scarletGetAttr(obj, "Transparency")
+                                if prev ~= nil then obj.Transparency = prev end
+                            end
+                        end)
+                    end
+                end
+            end
+        end
+    end
+end
+
+function ScarletPerf.applyReduceLOD(enabled)
+    pcall(function() Workspace.MeshPartHeadsEnabled = not enabled end)
+end
+
+function ScarletPerf.applyDisableSounds(enabled)
+    for _, obj in ipairs(game:GetDescendants()) do
+        if obj:IsA("Sound") then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Volume", obj.Volume)
+                    obj.Volume = 0
+                else
+                    local prev = scarletGetAttr(obj, "Volume")
+                    if prev ~= nil then obj.Volume = prev end
+                end
+            end)
+        end
+    end
+end
+
+function ScarletPerf.applyClearParticles(enabled)
+    if enabled then
+        for _, obj in ipairs(game:GetDescendants()) do
+            if obj:IsA("ParticleEmitter") then pcall(function() obj:Clear() end) end
+        end
+    end
+end
+
+function ScarletPerf.applyDisableWater(enabled)
+    pcall(function() Workspace.Terrain.WaterWaveSize = enabled and 0 or 0.25 end)
+end
+
+function ScarletPerf.applyLowFog(enabled)
+    pcall(function() Lighting.FogEnd = enabled and 100000 or performanceOriginals.fogEnd end)
+end
+
+function ScarletPerf.applyDisableDecals(enabled)
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            pcall(function()
+                if enabled then
+                    scarletSaveAttr(obj, "Transparency", obj.Transparency)
+                    obj.Transparency = 1
+                else
+                    local prev = scarletGetAttr(obj, "Transparency")
+                    if prev ~= nil then obj.Transparency = prev end
+                end
+            end)
+        end
+    end
+end
+
+local scarletFreezeConns = {}
+function ScarletPerf.applyFreezeAnimations(enabled)
+    if enabled then
+        for _, plr in ipairs(Players:GetPlayers()) do
+            local char = plr.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
+                    pcall(function() track:AdjustSpeed(0) end)
+                end
+            end
+        end
+    else
+        for _, plr in ipairs(Players:GetPlayers()) do
+            local char = plr.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
+                    pcall(function() track:AdjustSpeed(1) end)
+                end
+            end
+        end
+    end
+end
+
+function ScarletPerf.applyNetworkOptimize(enabled)
+    pcall(function() settings().Network.IncomingReplicationLag = enabled and 0.5 or 0 end)
+end
+
+local scarletFpsCapEnabled, scarletFpsCapValue = false, 240
+function ScarletPerf.applyFpsCap(on, value)
+    scarletFpsCapEnabled, scarletFpsCapValue = on, value or scarletFpsCapValue
+    pcall(function() if setfpscap then setfpscap(on and scarletFpsCapValue or 0) end end)
+end
+
+function ScarletPerf.applyFullPerformance(enabled)
+    task.spawn(function() ScarletPerf.applyBareFx(enabled) end)
+    task.wait()
+    task.spawn(function() ScarletPerf.applyMinimalRender(enabled) end)
+    task.wait()
+    task.spawn(function() ScarletPerf.applyDisableTextures(enabled) end)
+    task.wait()
+    task.spawn(function() ScarletPerf.applyRemoveGrass(enabled) end)
+    task.wait()
+    ScarletPerf.applyDisableAtmosphere(enabled)
+    ScarletPerf.applyDisableSkybox(enabled)
+    task.spawn(function() ScarletPerf.applyDisableReflections(enabled) end)
+    task.wait()
+    ScarletPerf.applyReduceLOD(enabled)
+    ScarletPerf.applyDisableSounds(enabled)
+    ScarletPerf.applyDisableWater(enabled)
+    ScarletPerf.applyLowFog(enabled)
+    task.spawn(function() ScarletPerf.applyDisableDecals(enabled) end)
+    ScarletPerf.applyFreezeAnimations(enabled)
+    ScarletPerf.applyNetworkOptimize(enabled)
+end
+
+TabPerformance:CreateSection("Advanced Performance")
+
+TabPerformance:CreateToggle({ Name = "Minimal Render", CurrentValue = false, Flag = "ScarletPerfMinimalRender", Callback = function(v) task.spawn(function() ScarletPerf.applyMinimalRender(v) end) end })
+TabPerformance:CreateToggle({ Name = "Disable Atmosphere", CurrentValue = false, Flag = "ScarletPerfDisableAtmosphere", Callback = function(v) ScarletPerf.applyDisableAtmosphere(v) end })
+TabPerformance:CreateToggle({ Name = "Disable Skybox", CurrentValue = false, Flag = "ScarletPerfDisableSkybox", Callback = function(v) ScarletPerf.applyDisableSkybox(v) end })
+TabPerformance:CreateToggle({ Name = "Disable Reflections", CurrentValue = false, Flag = "ScarletPerfDisableReflections", Callback = function(v) task.spawn(function() ScarletPerf.applyDisableReflections(v) end) end })
+TabPerformance:CreateToggle({ Name = "Low Fog (Scarlet)", CurrentValue = false, Flag = "ScarletPerfLowFog", Callback = function(v) ScarletPerf.applyLowFog(v) end })
+TabPerformance:CreateToggle({ Name = "Disable Textures", CurrentValue = false, Flag = "ScarletPerfDisableTextures", Callback = function(v) task.spawn(function() ScarletPerf.applyDisableTextures(v) end) end })
+TabPerformance:CreateToggle({ Name = "Remove Grass", CurrentValue = false, Flag = "ScarletPerfRemoveGrass", Callback = function(v) task.spawn(function() ScarletPerf.applyRemoveGrass(v) end) end })
+TabPerformance:CreateToggle({ Name = "Disable Decals", CurrentValue = false, Flag = "ScarletPerfDisableDecals", Callback = function(v) task.spawn(function() ScarletPerf.applyDisableDecals(v) end) end })
+TabPerformance:CreateToggle({ Name = "Bare FX (All Effects Off)", CurrentValue = false, Flag = "ScarletPerfBareFx", Callback = function(v) task.spawn(function() ScarletPerf.applyBareFx(v) end) end })
+TabPerformance:CreateToggle({ Name = "Clear Particles", CurrentValue = false, Flag = "ScarletPerfClearParticles", Callback = function(v) ScarletPerf.applyClearParticles(v) end })
+TabPerformance:CreateToggle({ Name = "Disable Water Physics", CurrentValue = false, Flag = "ScarletPerfDisableWater", Callback = function(v) ScarletPerf.applyDisableWater(v) end })
+TabPerformance:CreateToggle({ Name = "Reduce LOD", CurrentValue = false, Flag = "ScarletPerfReduceLOD", Callback = function(v) ScarletPerf.applyReduceLOD(v) end })
+TabPerformance:CreateToggle({ Name = "Disable Sounds", CurrentValue = false, Flag = "ScarletPerfDisableSounds", Callback = function(v) ScarletPerf.applyDisableSounds(v) end })
+TabPerformance:CreateToggle({ Name = "Freeze Other Players' Animations", CurrentValue = false, Flag = "ScarletPerfFreezeAnimations", Callback = function(v) ScarletPerf.applyFreezeAnimations(v) end })
+TabPerformance:CreateToggle({ Name = "Network Optimize", CurrentValue = false, Flag = "ScarletPerfNetworkOptimize", Callback = function(v) ScarletPerf.applyNetworkOptimize(v) end })
+TabPerformance:CreateToggle({ Name = "Hide Other Players", CurrentValue = false, Flag = "ScarletPerfHideOtherPlayers", Callback = function(v) ScarletPerf.applyHideOtherPlayers(v) end })
+TabPerformance:CreateToggle({ Name = "Unlimited FPS", CurrentValue = false, Flag = "ScarletPerfUnlimitedFps", Callback = function(v) ScarletPerf.applyUnlimitedFps(v) end })
+TabPerformance:CreateToggle({ Name = "Enable FPS Cap", CurrentValue = false, Flag = "ScarletPerfFpsCapEnabled", Callback = function(v) ScarletPerf.applyFpsCap(v, scarletFpsCapValue) end })
+TabPerformance:CreateSlider({ Name = "FPS Cap Value", Range = {30, 240}, Increment = 1, CurrentValue = 240, Flag = "ScarletPerfFpsCapValue", Callback = function(v) scarletFpsCapValue = v; if scarletFpsCapEnabled then ScarletPerf.applyFpsCap(true, v) end end })
+TabPerformance:CreateButton({ Name = "Apply Full Performance (All Advanced)", Callback = function() task.spawn(function() ScarletPerf.applyFullPerformance(true) end) end })
+TabPerformance:CreateButton({ Name = "Restore Full Performance (All Advanced)", Callback = function() task.spawn(function() ScarletPerf.applyFullPerformance(false) end) end })
+
 TabPerformance:CreateSection("Movement & Timing")
 
 getgenv().ScarletJumpConfig = getgenv().ScarletJumpConfig or { enabled = false, power = 50 }
@@ -9447,6 +9707,59 @@ TabVisuals:CreateDropdown({
 })
 
 TabSkills:CreateSection("Dribbling")
+-- ===================== Scarlet Auto Header (ported from KazeHub) =====================
+getgenv().ScarletHeaderConfig = { enabled = false, radius = 5 }
+local scarletHeaderLastKick = 0
+local SCARLET_HEADER_COOLDOWN = 0.35
+local scarletHeaderHeartbeat = nil
+local function scarletSafeAutoHeader()
+    local now = tick()
+    if now - scarletHeaderLastKick < SCARLET_HEADER_COOLDOWN then return end
+    local char = LocalPlayer.Character; if not char then return end
+    local head = char:FindFirstChild("Head"); if not head then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.Health <= 0 then return end
+    local field = Workspace:FindFirstChild("FootballField")
+    local ball = field and field:FindFirstChild("SoccerBall")
+    if not ball then return end
+    if (ball.Position - head.Position).Magnitude > getgenv().ScarletHeaderConfig.radius then return end
+    if ball.Position.Y < head.Position.Y - 1.5 then return end
+    local kickBallRemote = ReplicatedStorage:FindFirstChild("KickBall")
+    if not kickBallRemote then return end
+    local mouse = LocalPlayer:GetMouse()
+    local direction = (mouse.Hit.Position - head.Position)
+    if math.sqrt(direction.X^2 + direction.Z^2) < 0.1 then return end
+    direction = direction.Unit
+    local headerVel = direction * 38 + Vector3.new(0, 8, 0)
+    scarletHeaderLastKick = now
+    pcall(function() kickBallRemote:FireServer(ball.Position, headerVel, Vector3.new(0,0,0), 3.9, "header") end)
+end
+TabSkills:CreateSection("Header (Scarlet)")
+TabSkills:CreateToggle({
+    Name = "Auto Header",
+    CurrentValue = false,
+    Flag = "ScarletHeaderEnabled",
+    Callback = function(v)
+        getgenv().ScarletHeaderConfig.enabled = v
+        if v then
+            if scarletHeaderHeartbeat then scarletHeaderHeartbeat:Disconnect() end
+            scarletHeaderHeartbeat = RunService.Heartbeat:Connect(function()
+                if getgenv().ScarletHeaderConfig.enabled then pcall(scarletSafeAutoHeader) end
+            end)
+        else
+            if scarletHeaderHeartbeat then scarletHeaderHeartbeat:Disconnect(); scarletHeaderHeartbeat = nil end
+        end
+    end
+})
+TabSkills:CreateSlider({
+    Name = "Header Radius",
+    Range = {3, 10},
+    Increment = 0.5,
+    CurrentValue = 5,
+    Flag = "ScarletHeaderRadius",
+    Callback = function(v) getgenv().ScarletHeaderConfig.radius = v end
+})
+
 RayfieldElements.ActivePokers = TabSkills:CreateToggle({
     Name = "Active Pokers",
     CurrentValue = false,
